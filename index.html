@@ -57,7 +57,8 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 .rights{text-align:center;font-size:12px;color:var(--mute);margin:6px 0 0}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 .off{display:none!important}
-.libbtn{grid-column:span 2;font:inherit;font-size:clamp(11px,3.1vw,14px);line-height:1.3;margin-top:0;background:var(--lime);color:var(--green);border:0;border-radius:12px;padding:6px 4px;min-height:40px;font-weight:700;cursor:pointer}
+.libs{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.libbtn{font:inherit;font-size:clamp(10.5px,2.8vw,14px);line-height:1.3;margin-top:0;background:var(--lime);color:var(--green);border:0;border-radius:12px;padding:6px 4px;min-height:40px;font-weight:700;cursor:pointer}
 .lib{background:var(--card);border-bottom:1px solid var(--line);padding:16px max(5vw,16px)}
 .lib input{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .doc{border-bottom:1px solid var(--line);padding:12px 0}.doc:last-child{border:0}
@@ -69,6 +70,7 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 .used{font-size:13px;color:var(--mute);margin-bottom:8px}
 .libbtn[aria-expanded=true]{background:#fff}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.filters.one{grid-template-columns:1fr}
 .filters select{font:inherit;font-size:14px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
 .pager button,.pager select{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.pager button:disabled{opacity:.4;cursor:default}
@@ -83,10 +85,11 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 <header><div class="wrap">
 <h1>مساعد الالتزام – قطاع التأمين</h1>
 <p>اسأل عن أي نظام أو لائحة أو تعميم، والجواب يجيك مع المرجع النظامي وخطوات التطبيق.</p>
-<div class="grid"><div class="chips" id="chips"></div><button class="libbtn" id="libbtn" type="button" aria-expanded="false">📚 مكتبة هيئة التأمين</button><button class="libbtn" id="circbtn" type="button" aria-expanded="false">📋 التعاميم</button></div>
+<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false">⚖️ الأنظمة</button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false">📘 اللوائح</button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false">📏 القواعد</button><button class="libbtn" data-lib="rest" type="button" aria-expanded="false">📚 باقي المكتبة</button><button class="libbtn" id="circbtn" type="button" aria-expanded="false">📋 التعاميم</button></div></div>
 </div></header>
 <section class="lib" id="lib" hidden><div class="wrap">
-<input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
+<input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح والقواعد… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
+<div class="filters one"><select id="libcat" aria-label="القسم"><option value="">كل المكتبة</option><option value="أنظمة">الأنظمة</option><option value="لوائح">اللوائح</option><option value="قواعد">القواعد</option><option value="rest">باقي المكتبة</option></select></div>
 <div id="liblist"></div>
 </div></section>
 <section class="lib" id="circ" hidden><div class="wrap">
@@ -217,13 +220,14 @@ function loadTxt(){
  if(!txtP)txtP=fetch('rdstext.json?v='+TXTV).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{j.n=j.p.map(p=>norm(p[1]));j.dt=j.docs.map(d=>norm(d[1]));TXT=j;return j}).catch(e=>{txtP=null;throw e});
  return txtP;
 }
-function txtSearch(q,n=6,scope){
+function txtSearch(q,n=6,scope,cat){
  if(!TXT)return [];
  const qt=toks(q);if(!qt.length)return [];
  const cq=core(qt),need=Math.max(1,Math.ceil(cq.length*0.6)),out=[];
  for(let i=0;i<TXT.p.length;i++){
   const di=TXT.p[i][0],D=TXT.docs[di];
   if(scope==='circs'&&D[3]!=='تعميم'||scope==='regs'&&D[3]==='تعميم')continue;
+  if(cat&&!inCat({cat:D[3]},cat))continue;
   const t=TXT.n[i];let s=0,h=0;
   for(const w of qt){let c=0,k=t.indexOf(w);while(k>=0&&c<4){c++;k=t.indexOf(w,k+w.length)}if(c){if(cq.includes(w))h++;s+=(STOP.has(w)?0.3:1)+Math.log2(c+1)}if(TXT.dt[di].includes(w))s+=1}
   if(h<need)continue;if(h===cq.length)s+=cq.length*1.5;
@@ -270,24 +274,26 @@ function render(){
   :`<div class="msg"><div class="a${m.err?' err':''}" id="m${i}">${m.err?esc(m.content):md(m.content)+srcHtml(m)}${m.err?'':`<div class="tools"><button type="button" data-copy="${i}">نسخ الإجابة</button></div>`}</div></div>`).join('');
 }
 function srcHtml(m){return m.src&&m.src.length?`<h4>مصادر من مكتبة الهيئة</h4><ul>${m.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
-let libPage=1,circPage=1;const PER=50;
+let libPage=1,circPage=1,libCat='';const PER=50;
+const MAIN=['أنظمة','لوائح','قواعد'],CATN={'أنظمة':'الأنظمة','لوائح':'اللوائح','قواعد':'القواعد',rest:'باقي المكتبة','':'كل المكتبة'};
+const inCat=(d,c)=>!c||(c==='rest'?!MAIN.includes(d.cat):d.cat===c);
 function pager(kind,page,total){
  const pages=Math.ceil(total/PER);if(pages<=1)return '';
  return `<div class="pager"><button type="button" data-pg="${kind}" data-to="${page-1}"${page<=1?' disabled':''}>السابق</button><select data-pgsel="${kind}" aria-label="رقم الصفحة">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>صفحة ${i+1} من ${pages}</option>`).join('')}</select><button type="button" data-pg="${kind}" data-to="${page+1}"${page>=pages?' disabled':''}>التالي</button></div>`;
 }
 const docHtml=d=>`<div class="doc"><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${esc(d.cat)}</span>${d.st?`<span class="tag ${/مشروع|غير نافذ/.test(d.st)?'draft':/أحدث|سارٍ/.test(d.st)?'live':''}">${esc(d.st.split(' – ')[0])}</span>`:''}${d.v?'':'<span class="tag">يحتاج تحقق</span>'}<small>${esc([d.iss,d.d,d.upd&&d.upd!==d.d?'آخر تحديث: '+d.upd:'',num(d.code)?'رقم الوثيقة: '+d.code:''].filter(Boolean).join(' – '))}</small>${d.st&&d.st.includes(' – ')?`<small>⚠️ ${esc(d.st.split(' – ').slice(1).join(' – '))}</small>`:''}<ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.ic&&d.ic.length?`<small>📋 ${d.ic.map(c=>`${ROLE[c.r]||ROLE.rel} <a href="${RDS+esc(c.i)}" target="_blank" rel="noopener">${esc(c.n)}</a> (${esc(c.d)})`).join(' • ')}</small>`:''}${d.s&&!d.id.startsWith('rds')?`<details><summary>ملخص الهيئة في نظام الوثائق التنظيمية</summary><p>${esc(d.s)}</p></details>`:''}${(()=>{const A=ARTS.filter(a=>a.d===d.id);return A.length?`<details><summary>المواد والفقرات (${A.length})</summary>${A.map(a=>`<p><strong>${esc(a.r)} – ${esc(a.h)}:</strong> ${esc(a.x)}${a.u?`<br><em>🔄 ${a.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله / عُدّل بـ'}: ${esc(a.u.by)}${a.u.date?' – '+esc(a.u.date):''}</em><br><strong>${a.u.kind==='مشروع'?'النص المقترح':'النص الحالي'}:</strong> ${esc(a.u.new)}`:''}</p>`).join('')}</details>`:''})()}</div>`;
 function renderLib(){
- const v=$('#libq').value.trim();const list=v?kbSearch(v,500):KB;
+ const v=$('#libq').value.trim();const all=KB.filter(d=>inCat(d,libCat)),list=(v?kbSearch(v,500):KB).filter(d=>inCat(d,libCat));
  const pages=Math.max(1,Math.ceil(list.length/PER));if(libPage>pages)libPage=pages;
  const from=(libPage-1)*PER,shown=list.slice(from,from+PER);
- let h=(libPage===1?(UPD.length?`<details class="used"><summary>🔄 آخر تحديث للمكتبة: ${esc(UPD[0].date)}</summary>${UPD.slice(0,8).map(u=>`<p><strong>${esc(u.date)}</strong> (${esc(u.source||'')}): ${u.items.map(esc).join(' • ')}</p>`).join('')}</details>`:''):'')+`<p class="used">${list.length} من ${KB.length} وثيقة${list.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''}</p>`+pager('lib',libPage,list.length)+shown.map(docHtml).join('')+pager('lib',libPage,list.length);
- if(v&&libPage===1){const A=artSearch(v,15);if(A.length)h+=`<h4>مواد مطابقة</h4>`+A.map(a=>`<div class="doc"><strong>${esc(a.r)} – ${esc(a.h)}</strong><small>${esc((KB.find(d=>d.id===a.d)||{}).t||'')}</small><p>${esc(a.x)}</p></div>`).join('');h+=ftHtml('regs',v)}
+ let h=(libPage===1?(UPD.length?`<details class="used"><summary>🔄 آخر تحديث للمكتبة: ${esc(UPD[0].date)}</summary>${UPD.slice(0,8).map(u=>`<p><strong>${esc(u.date)}</strong> (${esc(u.source||'')}): ${u.items.map(esc).join(' • ')}</p>`).join('')}</details>`:''):'')+`<p class="used">${CATN[libCat]}: ${list.length}${v?' مطابق':''} من ${all.length} وثيقة${list.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''}</p>`+pager('lib',libPage,list.length)+shown.map(docHtml).join('')+pager('lib',libPage,list.length);
+ if(v&&libPage===1){const A=artSearch(v,30).filter(a=>inCat(KB.find(d=>d.id===a.d)||{},libCat)).slice(0,15);if(A.length)h+=`<h4>مواد مطابقة</h4>`+A.map(a=>`<div class="doc"><strong>${esc(a.r)} – ${esc(a.h)}</strong><small>${esc((KB.find(d=>d.id===a.d)||{}).t||'')}</small><p>${esc(a.x)}</p></div>`).join('');h+=ftHtml('regs',v)}
  $('#liblist').innerHTML=h;
 }
 function ftHtml(scope,q){
  if(!toks(q).length)return '';
  if(!TXT)return `<button class="ftbtn" type="button" data-ft="${scope}">📄 ابحث داخل النصوص الكاملة ${scope==='circs'?'للتعاميم':'للأنظمة واللوائح'}</button>`;
- const R=txtSearch(q,8,scope);
+ const R=txtSearch(q,8,scope,scope==='regs'?libCat:'');
  return `<h4>📄 من النص الرسمي الكامل (${R.length})</h4>`+(R.length?R.map(r=>`<div class="doc"><a href="${RDS+esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a><small>${esc([r.ty,num(r.n)?'رقم: '+r.n:'',r.d].filter(Boolean).join(' – '))}</small><p class="ex">${esc(r.x)}</p></div>`).join(''):'<p class="used">لا توجد مطابقات في النصوص الكاملة.</p>');
 }
 function circFilters(){
@@ -301,11 +307,15 @@ function renderCirc(){
  const L=circSearch(v,400,f);
  const pages=Math.max(1,Math.ceil(L.length/PER));if(circPage>pages)circPage=pages;
  const from=(circPage-1)*PER,shown=L.slice(from,from+PER);
- $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – تعاميم فقط، والأنظمة واللوائح في 📚 المكتبة. المصدر: نظام الوثائق التنظيمية لهيئة التأمين (مسجلة فيه سارية) وتحديثات بوت الرصد. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
+ $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – تعاميم فقط، والأنظمة واللوائح والقواعد في أقسامها. المصدر: نظام الوثائق التنظيمية لهيئة التأمين (مسجلة فيه سارية) وتحديثات بوت الرصد. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
   +shown.map(c=>`<div class="doc"><a href="${esc(cu(c))}" target="_blank" rel="noopener">${esc(c.t)}</a>${c.st?`<span class="tag live">${esc(c.st.split(' – ')[0])}</span>`:''}${c.v===0?'<span class="tag">يحتاج تحقق</span>':''}<small>${esc([c.n?'رقم التعميم: '+c.n:'رقم التعميم غير متوفر',c.d,SRCN[c.s]||'',c.c].filter(Boolean).join(' – '))}</small>${c.x?`<p class="sum">${esc(c.x)}</p>`:''}${c.p&&c.p.length?`<ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')+pager('circ',circPage,L.length)+(v&&circPage===1?ftHtml('circs',v):'');
 }
-function panel(open){
- for(const [b,s] of [['#libbtn','#lib'],['#circbtn','#circ']]){const on=s===open&&$(s).hidden;$(s).hidden=!on;$(b).setAttribute('aria-expanded',on)}
+function libSync(){document.querySelectorAll('[data-lib]').forEach(b=>b.setAttribute('aria-expanded',!$('#lib').hidden&&b.dataset.lib===libCat))}
+function panel(open,cat=''){
+ const showLib=open==='#lib'&&!(!$('#lib').hidden&&libCat===cat),showCirc=open==='#circ'&&$('#circ').hidden;
+ $('#lib').hidden=!showLib;$('#circ').hidden=!showCirc;$('#circbtn').setAttribute('aria-expanded',showCirc);
+ if(showLib){libCat=cat;$('#libcat').value=cat}
+ libSync();
 }
 function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 function showQ(){const qs=log.querySelectorAll('.q'),el=qs[qs.length-1];if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -320,7 +330,7 @@ async function localAsk(text){
  if(a.length){L.push('### المواد ذات العلاقة');a.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
  if(c.length){L.push('### التعاميم');c.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
  if(p.length){L.push('### من النص الرسمي');p.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
- if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح 📚 المكتبة أو 📋 التعاميم.');
+ if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح أقسام الأنظمة واللوائح والقواعد أو 📋 التعاميم.');
  const src=[...r.map(d=>({t:d.t,u:d.u})),...c.map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
  hist[idx]={role:'assistant',content:L.join('\n'),src,local:true};
  busy=false;send.disabled=false;save();
@@ -388,7 +398,8 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const v=q.value;q.value
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}});
 q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'});
 $('#clear').addEventListener('click',()=>{hist=[];save();render()});
-$('#libbtn').addEventListener('click',()=>{panel('#lib');if(!$('#lib').hidden){renderLib();$('#libq').focus()}});
+document.querySelectorAll('[data-lib]').forEach(b=>b.addEventListener('click',()=>{panel('#lib',b.dataset.lib);if(!$('#lib').hidden){libPage=1;renderLib();$('#libq').focus()}}));
+$('#libcat').addEventListener('change',e=>{libCat=e.target.value;libPage=1;libSync();renderLib()});
 $('#circbtn').addEventListener('click',()=>{panel('#circ');if(!$('#circ').hidden){renderCirc();$('#circq').focus()}});
 for(const id of ['#circq','#circsrc','#circcat','#circyr'])$(id).addEventListener(id==='#circq'?'input':'change',()=>{circPage=1;renderCirc()});
 for(const [box,fn] of [['#liblist',()=>renderLib()],['#circlist',()=>renderCirc()]])$(box).addEventListener('click',e=>{
@@ -402,7 +413,7 @@ for(const box of ['#liblist','#circlist'])$(box).addEventListener('change',e=>{c
 fetch('updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}).catch(()=>{});
 fetch('arts.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ARTS=j}).catch(()=>{});
 fetch('circs.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{CIRCS=j;circFilters();$('#circbtn').textContent=`📋 التعاميم (${CIRCS.length})`}).catch(()=>{$('#circbtn').hidden=true});
-fetch('kb.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{KB=j;$('#libbtn').textContent=`📚 مكتبة هيئة التأمين (${KB.length})`}).catch(()=>{$('#libbtn').hidden=true});
+fetch('kb.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{KB=j;document.querySelectorAll('[data-lib]').forEach(b=>{b.textContent=b.textContent.replace(/ \(\d+\)$/,'')+` (${KB.filter(d=>inCat(d,b.dataset.lib)).length})`});[...$('#libcat').options].forEach(o=>o.textContent=`${CATN[o.value]} (${KB.filter(d=>inCat(d,o.value)).length})`)}).catch(()=>{document.querySelectorAll('[data-lib]').forEach(b=>b.hidden=true)});
 renderChips();render();
 const sampleP=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).then(x=>x||null,()=>null).then(x=>{sample=x;if(!x)$('#off').style.display='block';else loadTxt().catch(()=>{});return x});
 }
