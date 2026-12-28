@@ -26,8 +26,8 @@ header{background:var(--green);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,1
 .wrap{max-width:860px;margin:0 auto}
 h1{font:700 clamp(26px,4vw,38px)/1.15 "Readex Pro",sans-serif;margin:0 0 6px;text-wrap:balance}
 header p{margin:0 0 16px;color:var(--lime);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chips{display:contents}
-.chip{font:inherit;font-size:clamp(11px,3.1vw,14px);line-height:1.3;border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:12px;padding:6px 4px;min-height:40px;cursor:pointer;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.chips{display:contents}
+.chip{font:inherit;font-size:clamp(10.5px,2.9vw,14px);line-height:1.3;border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:12px;padding:6px 4px;min-height:40px;cursor:pointer;text-align:center}
 .chip[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime);font-weight:700}
 .chip:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 main{padding:20px max(5vw,16px) 220px}
@@ -57,7 +57,7 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 .rights{text-align:center;font-size:12px;color:var(--mute);margin:6px 0 0}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
 .off{display:none!important}
-.libbtn{font:inherit;font-size:clamp(11px,3.1vw,14px);line-height:1.3;margin-top:0;background:var(--lime);color:var(--green);border:0;border-radius:12px;padding:6px 4px;min-height:40px;font-weight:700;cursor:pointer}
+.libbtn{grid-column:span 2;font:inherit;font-size:clamp(11px,3.1vw,14px);line-height:1.3;margin-top:0;background:var(--lime);color:var(--green);border:0;border-radius:12px;padding:6px 4px;min-height:40px;font-weight:700;cursor:pointer}
 .lib{background:var(--card);border-bottom:1px solid var(--line);padding:16px max(5vw,16px)}
 .lib input{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .doc{border-bottom:1px solid var(--line);padding:12px 0}.doc:last-child{border:0}
@@ -67,6 +67,13 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin-inline-start:6px;background:var(--line)}
 .tag.live{background:#d7f0dc;color:#0b5a2a}.tag.draft{background:#ffe1d9;color:#9a2a12}.doc em{color:var(--coral);font-style:normal;font-size:13px}
 .used{font-size:13px;color:var(--mute);margin-bottom:8px}
+.libbtn[aria-expanded=true]{background:#fff}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.filters select{font:inherit;font-size:14px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px}
+.ftbtn{font:inherit;font-size:14px;width:100%;margin:12px 0 4px;background:transparent;color:light-dark(var(--green),var(--lime));border:1px dashed currentColor;border-radius:10px;padding:10px 12px;cursor:pointer}
+.doc p.sum{font-size:14px;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.doc p.sum.open{display:block}
+.doc p.ex{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0}
+.lib h4{font:600 16px/1.4 "Readex Pro",sans-serif;margin:16px 0 4px;color:light-dark(var(--green),var(--lime))}
 @media(prefers-reduced-motion:no-preference){.msg{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -74,11 +81,16 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 <header><div class="wrap">
 <h1>مساعد الالتزام – قطاع التأمين</h1>
 <p>اسأل عن أي نظام أو لائحة أو تعميم، والجواب يجيك مع المرجع النظامي وخطوات التطبيق.</p>
-<div class="grid"><div class="chips" id="chips"></div><button class="libbtn" id="libbtn" type="button">📚 مكتبة هيئة التأمين</button></div>
+<div class="grid"><div class="chips" id="chips"></div><button class="libbtn" id="libbtn" type="button" aria-expanded="false">📚 مكتبة هيئة التأمين</button><button class="libbtn" id="circbtn" type="button" aria-expanded="false">📋 التعاميم</button></div>
 </div></header>
 <section class="lib" id="lib" hidden><div class="wrap">
-<input id="libq" type="search" placeholder="ابحث في اللوائح والتعاميم… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
+<input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
 <div id="liblist"></div>
+</div></section>
+<section class="lib" id="circ" hidden><div class="wrap">
+<input id="circq" type="search" placeholder="ابحث برقم التعميم أو موضوعه… مثال: المستفيد الحقيقي" aria-label="بحث في التعاميم">
+<div class="filters"><select id="circsrc" aria-label="الجهة المصدرة"><option value="">كل الجهات</option><option value="ia">هيئة التأمين</option><option value="sama">البنك المركزي السعودي</option><option value="chi">مجلس الضمان الصحي</option></select><select id="circcat" aria-label="التصنيف"><option value="">كل التصنيفات</option></select><select id="circyr" aria-label="السنة"><option value="">كل السنوات</option></select></div>
+<div id="circlist"></div>
 </div></section>
 
 <main><div class="wrap" id="log"></div>
@@ -100,12 +112,12 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 const TOPICS=[
  {id:'all',t:'الكل'},
  {id:'ia',t:'هيئة التأمين'},
- {id:'aml',t:'غسل الأموال وتمويل الإرهاب'},
+ {id:'aml',t:'غسل الأموال',f:'غسل الأموال وتمويل الإرهاب'},
  {id:'motor',t:'مطالبات المركبات'},
  {id:'fraud',t:'مكافحة الاحتيال'},
  {id:'cma',t:'هيئة السوق وتداول'},
  {id:'co',t:'نظام الشركات'},
- {id:'data',t:'حماية البيانات والأمن السيبراني'}
+ {id:'data',t:'البيانات والسيبراني',f:'حماية البيانات والأمن السيبراني'}
 ];
 const STARTERS={
  all:['ما الفرق بين العناية الواجبة العادية والمشددة لعملاء التأمين؟','وش التزامات إدارة الالتزام تجاه مجلس الإدارة حسب لائحة حوكمة شركات التأمين؟','اعطني checklist لمراجعة منتج تأمين جديد قبل إطلاقه','متى يلزم الإفصاح عن معلومة جوهرية على تداول وخلال كم؟'],
@@ -133,6 +145,10 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 - النسخ القديمة من الوثيقة (2018) استخدمت أياماً هجرية. المعمول به حالياً هو أيام العمل كما سبق. وإذا سُئلت عن تفصيل غير مذكور هنا، مثل جدول المستندات حسب نوع المطالبة أو متطلبات النظام التقني لإدارة المطالبات أو أسس الاستهلاك، فأجب بما تعرفه ونبّه إلى ضرورة الرجوع لنص التعليمات.
 
 أداة المكتبة: لديك أداة search_ia_library ترجع (documents) وثائق هيئة التأمين و(articles) موادها وفقراتها مُلخّصة من النص الرسمي: اللائحة التنفيذية لنظام المراقبة (م4–م81)، ولائحة مكافحة الاحتيال (ف1–ف53)، ولائحة الوسطاء والوكلاء، ولائحة إعادة التأمين، ووثيقة المركبات الإلزامي، وقواعد الشامل، وقواعد التقنية المالية التأمينية.
+وتشمل المكتبة كامل نظام الوثائق التنظيمية لهيئة التأمين (rds.ia.gov.sa، 410 وثيقة مسجلة فيه سارية): 54 نظاماً ولائحة وقاعدة وتعليمات وإطاراً ضمن (documents)، و356 تعميماً ضمن (circulars) برقم التعميم وتاريخه وجهته وملخصه الرسمي، و(official_text_excerpts) مقتطفات حرفية من النص الرسمي الكامل للوثائق.
+- استشهد برقم التعميم وتاريخه كما وردا في number وissue_date حرفياً، وبالنص من excerpt عند توفره مع ذكر أنه مقتطف من النص الرسمي. المقتطفات مستخرجة آلياً من ملفات PDF وقد تكون بعض الكلمات ملتصقة، فصحّح الفراغات فقط ولا تغيّر المعنى أو الأرقام.
+- التعاميم الصادرة من البنك المركزي السعودي أو مجلس الضمان الصحي صدرت قبل انتقال الإشراف لهيئة التأمين، وما زالت مسجلة سارية في نظام الهيئة؛ اذكر الجهة المصدرة كما هي مع هذا التوضيح.
+- إذا ظهر تعميم لاحق يعدّل أو يلحق أو يحدّث وثيقة أو تعميماً سابقاً (مثل: إلحاقاً بالتعميم رقم…، تعديل المادة…، تحديث…) فطبّق قاعدة السابق ثم الحالي الواردة أدناه.
 طريقة العمل (إلزامية):
 1) قبل الإجابة ابحث 2 إلى 4 مرات بكلمات مختلفة: الموضوع، ومرادفاته، والجهة أو الوثيقة، ورقم المادة إن ذُكر (مثال: "مطالبات تسوية مدد"، "شكاوى"، "مسؤول الالتزام").
 2) في قسم "المرجع النظامي" اذكر لكل حكم: اسم الوثيقة، ورقم المادة أو الفقرة كما في reference (مثل: اللائحة التنفيذية – المادة 44 فقرة 2)، ثم مضمونها بدقة مع الأرقام والمدد كما وردت دون تغيير.
@@ -151,7 +167,7 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
  - إذا كان "تحقق": اعرض النص ونبّه أنه قد يكون معدلاً.
  - وطبّق نفس الأسلوب على التعاميم: "التعميم رقم/تاريخ (السابق) ← حل محله التعميم رقم/تاريخ (الحالي)". لا تخترع أرقام تعاميم: إن لم يكن الرقم متوفراً فاكتب "رقم التعميم غير متوفر" مع التاريخ.
  - في المرجع النظامي اكتب بجانب كل حكم حالته: (نافذ) أو (مشروع غير نافذ) أو (يسري من تاريخ…)، مع آخر تاريخ تحديث.
- - المكتبة محدّثة حتى 23 نوفمبر 2026، وما بعده يلتقطه بوت الرصد اليومي. لا تذكر "ساما" كجهة حالية، فالجهة المختصة هيئة التأمين.
+ - المكتبة محدّثة حتى 28 ديسمبر 2026 (ومنها كامل نظام الوثائق التنظيمية للهيئة)، وما بعده يلتقطه بوت الرصد اليومي. لا تذكر "ساما" كجهة حالية، فالجهة المختصة هيئة التأمين.
 7) قارن بين الأحكام إن تعارضت (مثل مدد المطالبات في اللائحة التنفيذية مقابل وثيقة المركبات) ووضح أيها الأخص والأحدث.
 
 قواعد الإجابة:
@@ -162,8 +178,10 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 - استخدم قوائم نقطية (- ) وعبارات **عريضة** للنقاط المهمة. لا تستخدم جداول.
 - كن عملياً: ما الذي يجب على إدارة الالتزام فعله، ومن المسؤول، وما المهلة.`;
 
-let KB=[],ARTS=[],UPD=[];
-const norm=s=>(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+let KB=[],ARTS=[],UPD=[],CIRCS=[],TXT=null,txtP=null;
+const RDS='https://rds.ia.gov.sa/ar/documents/',TXTV='20261228';
+const SRCN={ia:'هيئة التأمين',sama:'البنك المركزي السعودي',chi:'مجلس الضمان الصحي'};
+const norm=s=>(s||'').replace(/[ً-ْـٔ]/g,'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
 const toks=s=>norm(s).split(/[^\p{L}\p{N}%]+/u).map(w=>w.replace(/^(وال|بال|كال|فال|لل|ال)/,'')).filter(w=>w.length>1);
 const numsOf=s=>(norm(s).match(/\d+/g)||[]);
 function artSearch(q,n=8,doc){
@@ -175,10 +193,44 @@ function artSearch(q,n=8,doc){
 }
 function kbSearch(q,n=5){
  const qt=toks(q);if(!qt.length)return [];
- return KB.map(d=>{const T=toks(d.t),K=toks(d.kw+' '+d.cat),P=toks(d.p.join(' '));let s=0;
+ return KB.map(d=>{const T=toks(d.t),K=toks(d.kw+' '+d.cat+' '+(d.code||'')),P=toks(d.p.join(' ')+' '+(d.s||''));let s=0;
   for(const w of qt){if(T.some(x=>x.includes(w)||w.includes(x)&&x.length>2))s+=3;if(K.some(x=>x.includes(w)))s+=2;if(P.some(x=>x.includes(w)))s+=1}
   return {d,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.d);
 }
+const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش']);
+const core=qt=>{const c=qt.filter(w=>!STOP.has(w));return c.length?c:qt};
+function circSearch(q,n=400,f={}){
+ const qt=toks(q),qn=norm(q).match(/\d{2,}/g)||[];
+ const L=CIRCS.filter(c=>(!f.s||c.s===f.s)&&(!f.c||c.c===f.c)&&(!f.y||c.d.startsWith(f.y)));
+ if(!qt.length&&!qn.length)return L.slice(0,n);
+ const cq=core(qt),need=Math.max(1,Math.ceil(cq.length*0.6));
+ return L.map(c=>{if(!c._T){c._T=toks(c.t);c._X=toks(c.x+' '+c.c);c._N=norm(c.n)}
+  let s=0,h=0;for(const w of qt){let m=0;if(c._T.some(x=>x.includes(w)||w.includes(x)&&x.length>2)){s+=3;m=1}if(c._X.some(x=>x.includes(w))){s+=1;m=1}if(cq.includes(w))h+=m}
+  let num=0;for(const k of qn)if(c._N.includes(k)){s+=8;num=1}
+  return {c,s,ok:num||h>=need}}).filter(x=>x.ok&&x.s>0).sort((a,b)=>b.s-a.s||b.c.d.localeCompare(a.c.d)).slice(0,n).map(x=>x.c);
+}
+function loadTxt(){
+ if(!txtP)txtP=fetch('rdstext.json?v='+TXTV).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{j.n=j.p.map(p=>norm(p[1]));j.dt=j.docs.map(d=>norm(d[1]));TXT=j;return j}).catch(e=>{txtP=null;throw e});
+ return txtP;
+}
+function txtSearch(q,n=6,scope){
+ if(!TXT)return [];
+ const qt=toks(q);if(!qt.length)return [];
+ const cq=core(qt),need=Math.max(1,Math.ceil(cq.length*0.6)),out=[];
+ for(let i=0;i<TXT.p.length;i++){
+  const di=TXT.p[i][0],D=TXT.docs[di];
+  if(scope==='circs'&&D[3]!=='تعميم'||scope==='regs'&&D[3]==='تعميم')continue;
+  const t=TXT.n[i];let s=0,h=0;
+  for(const w of qt){let c=0,k=t.indexOf(w);while(k>=0&&c<4){c++;k=t.indexOf(w,k+w.length)}if(c){if(cq.includes(w))h++;s+=(STOP.has(w)?0.3:1)+Math.log2(c+1)}if(TXT.dt[di].includes(w))s+=1}
+  if(h<need)continue;if(h===cq.length)s+=cq.length*1.5;
+  out.push({i,s});
+ }
+ out.sort((a,b)=>b.s-a.s);
+ const per={},res=[];
+ for(const o of out){const di=TXT.p[o.i][0];per[di]=(per[di]||0)+1;if(per[di]>2)continue;res.push(o.i);if(res.length>=n)break}
+ return res.map(i=>{const [di,x]=TXT.p[i],D=TXT.docs[di];return {id:D[0],t:D[1],n:D[2],ty:D[3],d:D[4],x}});
+}
+const num=n=>n&&!/^LEGACY/.test(n)?n:'';
 const $=s=>document.querySelector(s);
 const log=$('#log'),q=$('#q'),send=$('#send');
 let topic='all',hist=[],sample,busy=false;
@@ -202,7 +254,7 @@ function md(t){
 }
 function renderChips(){
  $('#chips').innerHTML=TOPICS.map(x=>`<button class="chip" type="button" data-id="${x.id}" aria-pressed="${x.id===topic}">${x.t}</button>`).join('');
- $('#topicLabel').textContent='المجال: '+TOPICS.find(x=>x.id===topic).t;
+ {const T=TOPICS.find(x=>x.id===topic);$('#topicLabel').textContent='المجال: '+(T.f||T.t)}
 }
 function render(){
  if(!hist.length){
@@ -216,8 +268,29 @@ function render(){
 function srcHtml(m){return m.src&&m.src.length?`<h4>مصادر من مكتبة الهيئة</h4><ul>${m.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
 function renderLib(){
  const v=$('#libq').value.trim();const list=v?kbSearch(v,40):KB;
- $('#liblist').innerHTML=(UPD.length?`<details class="used"><summary>🔄 آخر تحديث للمكتبة: ${esc(UPD[0].date)}</summary>${UPD.slice(0,8).map(u=>`<p><strong>${esc(u.date)}</strong> (${esc(u.source||'')}): ${u.items.map(esc).join(' • ')}</p>`).join('')}</details>`:'')+`<p class="used">${list.length} من ${KB.length} وثيقة</p>`+list.map(d=>`<div class="doc"><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${esc(d.cat)}</span>${d.st?`<span class="tag ${/مشروع|غير نافذ/.test(d.st)?'draft':/أحدث|سارٍ/.test(d.st)?'live':''}">${esc(d.st.split(' – ')[0])}</span>`:''}${d.v?'':'<span class="tag">يحتاج تحقق</span>'}<small>${esc([d.iss,d.d,d.upd&&d.upd!==d.d?'آخر تحديث: '+d.upd:''].filter(Boolean).join(' – '))}</small>${d.st&&d.st.includes(' – ')?`<small>⚠️ ${esc(d.st.split(' – ').slice(1).join(' – '))}</small>`:''}<ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${(()=>{const A=ARTS.filter(a=>a.d===d.id);return A.length?`<details><summary>المواد والفقرات (${A.length})</summary>${A.map(a=>`<p><strong>${esc(a.r)} – ${esc(a.h)}:</strong> ${esc(a.x)}${a.u?`<br><em>🔄 ${a.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله / عُدّل بـ'}: ${esc(a.u.by)}${a.u.date?' – '+esc(a.u.date):''}</em><br><strong>${a.u.kind==='مشروع'?'النص المقترح':'النص الحالي'}:</strong> ${esc(a.u.new)}`:''}</p>`).join('')}</details>`:''})()}</div>`).join('');
- if(v){const A=artSearch(v,15);if(A.length)$('#liblist').innerHTML+=`<h4>مواد مطابقة</h4>`+A.map(a=>`<div class="doc"><strong>${esc(a.r)} – ${esc(a.h)}</strong><small>${esc((KB.find(d=>d.id===a.d)||{}).t||'')}</small><p>${esc(a.x)}</p></div>`).join('')}
+ $('#liblist').innerHTML=(UPD.length?`<details class="used"><summary>🔄 آخر تحديث للمكتبة: ${esc(UPD[0].date)}</summary>${UPD.slice(0,8).map(u=>`<p><strong>${esc(u.date)}</strong> (${esc(u.source||'')}): ${u.items.map(esc).join(' • ')}</p>`).join('')}</details>`:'')+`<p class="used">${list.length} من ${KB.length} وثيقة</p>`+list.map(d=>`<div class="doc"><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${esc(d.cat)}</span>${d.st?`<span class="tag ${/مشروع|غير نافذ/.test(d.st)?'draft':/أحدث|سارٍ/.test(d.st)?'live':''}">${esc(d.st.split(' – ')[0])}</span>`:''}${d.v?'':'<span class="tag">يحتاج تحقق</span>'}<small>${esc([d.iss,d.d,d.upd&&d.upd!==d.d?'آخر تحديث: '+d.upd:'',num(d.code)?'رقم الوثيقة: '+d.code:''].filter(Boolean).join(' – '))}</small>${d.st&&d.st.includes(' – ')?`<small>⚠️ ${esc(d.st.split(' – ').slice(1).join(' – '))}</small>`:''}<ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.s&&!d.id.startsWith('rds')?`<details><summary>ملخص الهيئة في نظام الوثائق التنظيمية</summary><p>${esc(d.s)}</p></details>`:''}${(()=>{const A=ARTS.filter(a=>a.d===d.id);return A.length?`<details><summary>المواد والفقرات (${A.length})</summary>${A.map(a=>`<p><strong>${esc(a.r)} – ${esc(a.h)}:</strong> ${esc(a.x)}${a.u?`<br><em>🔄 ${a.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله / عُدّل بـ'}: ${esc(a.u.by)}${a.u.date?' – '+esc(a.u.date):''}</em><br><strong>${a.u.kind==='مشروع'?'النص المقترح':'النص الحالي'}:</strong> ${esc(a.u.new)}`:''}</p>`).join('')}</details>`:''})()}</div>`).join('');
+ if(v){const A=artSearch(v,15);if(A.length)$('#liblist').innerHTML+=`<h4>مواد مطابقة</h4>`+A.map(a=>`<div class="doc"><strong>${esc(a.r)} – ${esc(a.h)}</strong><small>${esc((KB.find(d=>d.id===a.d)||{}).t||'')}</small><p>${esc(a.x)}</p></div>`).join('');$('#liblist').innerHTML+=ftHtml('regs',v)}
+}
+function ftHtml(scope,q){
+ if(!toks(q).length)return '';
+ if(!TXT)return `<button class="ftbtn" type="button" data-ft="${scope}">📄 ابحث داخل النصوص الكاملة ${scope==='circs'?'للتعاميم':'للأنظمة واللوائح'}</button>`;
+ const R=txtSearch(q,8,scope);
+ return `<h4>📄 من النص الرسمي الكامل (${R.length})</h4>`+(R.length?R.map(r=>`<div class="doc"><a href="${RDS+esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a><small>${esc([r.ty,num(r.n)?'رقم: '+r.n:'',r.d].filter(Boolean).join(' – '))}</small><p class="ex">${esc(r.x)}</p></div>`).join(''):'<p class="used">لا توجد مطابقات في النصوص الكاملة.</p>');
+}
+function circFilters(){
+ const cats={};CIRCS.forEach(c=>cats[c.c]=(cats[c.c]||0)+1);
+ $('#circcat').innerHTML='<option value="">كل التصنيفات</option>'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('');
+ const yrs=[...new Set(CIRCS.map(c=>c.d.slice(0,4)))].sort().reverse();
+ $('#circyr').innerHTML='<option value="">كل السنوات</option>'+yrs.map(y=>`<option>${esc(y)}</option>`).join('');
+}
+function renderCirc(){
+ const v=$('#circq').value.trim(),f={s:$('#circsrc').value,c:$('#circcat').value,y:$('#circyr').value};
+ const L=circSearch(v,v?80:400,f);
+ $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length} – المصدر: نظام الوثائق التنظيمية لهيئة التأمين، وكلها مسجلة فيه سارية. اضغط على الملخص لعرضه كاملاً.</p>`
+  +L.map(c=>`<div class="doc"><a href="${RDS+esc(c.i)}" target="_blank" rel="noopener">${esc(c.t)}</a><small>رقم التعميم: ${esc(c.n)} – ${esc(c.d)} – ${esc(SRCN[c.s]||'')} – ${esc(c.c)}</small>${c.x?`<p class="sum">${esc(c.x)}</p>`:''}</div>`).join('')+(v?ftHtml('circs',v):'');
+}
+function panel(open){
+ for(const [b,s] of [['#libbtn','#lib'],['#circbtn','#circ']]){const on=s===open&&$(s).hidden;$(s).hidden=!on;$(b).setAttribute('aria-expanded',on)}
 }
 function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 async function ask(text){
@@ -227,7 +300,7 @@ async function ask(text){
  hist.push({role:'user',content:text});
  const clean=hist.filter(m=>!m.err).slice(-10);
  const t=TOPICS.find(x=>x.id===topic);
- const msgs=clean.map((m,i)=>i===0&&m.role==='user'?{role:'user',content:SYS+(topic!=='all'?`\nالمجال المختار: ${t.t}. ركّز عليه.`:'')+'\n\nالسؤال:\n'+m.content}:{role:m.role,content:m.content});
+ const msgs=clean.map((m,i)=>i===0&&m.role==='user'?{role:'user',content:SYS+(topic!=='all'?`\nالمجال المختار: ${t.f||t.t}. ركّز عليه.`:'')+'\n\nالسؤال:\n'+m.content}:{role:m.role,content:m.content});
  if(msgs[0].role!=='user')msgs.shift();
  hist.push({role:'assistant',content:''});render();
  const idx=hist.length-1,box=document.getElementById('m'+idx);
@@ -245,20 +318,23 @@ async function ask(text){
   busy=false;send.disabled=false;save();
   const m=hist[idx];
   box.className='a'+(m.err?' err':'');
-  const src=[...used].map(id=>KB.find(d=>d.id===id)).filter(Boolean);
-  if(!m.err&&src.length)m.src=src.map(d=>({t:d.t,u:d.u}));save();
+  const src=[...[...used].map(id=>KB.find(d=>d.id===id)).filter(Boolean).map(d=>({t:d.t,u:d.u})),...[...usedX].map(([u,t])=>({t,u}))].filter((x,i,a)=>a.findIndex(y=>y.u===x.u)===i).slice(0,14);
+  if(!m.err&&src.length)m.src=src;save();
   box.innerHTML=m.err?esc(m.content):md(m.content)+srcHtml(m)+`<div class="tools"><button type="button" data-copy="${idx}">نسخ الإجابة</button></div>`;
  };
  const hard=setTimeout(()=>{ctrl.abort();finish(last,'استغرق الرد وقت طويل، جرّب مرة ثانية أو اختصر السؤال.')},150000);
- const used=new Set();
+ const used=new Set(),usedX=new Map();
  const tools=KB.length?[{name:'search_ia_library',
-  description:'يبحث في مكتبة لوائح وقواعد وتعاميم وقرارات هيئة التأمين السعودية (عناوين، تواريخ، روابط رسمية، أهم الأحكام). استدعها قبل الإجابة عن أي سؤال يخص هيئة التأمين، وأكثر من مرة بكلمات مختلفة إذا لزم.',
+  description:'يبحث في مكتبة هيئة التأمين السعودية: الأنظمة واللوائح والقواعد (documents) وموادها (articles)، وكل التعاميم المسجلة في نظام الوثائق التنظيمية برقمها وتاريخها وملخصها (circulars)، ومقتطفات من النص الرسمي الكامل (official_text_excerpts). استدعها قبل الإجابة عن أي سؤال يخص هيئة التأمين، وأكثر من مرة بكلمات مختلفة، ويمكن البحث برقم التعميم.',
   inputSchema:{type:'object',properties:{query:{type:'string',description:'كلمات البحث بالعربية'}},required:['query']},
   execute:({query})=>{clearTimeout(idle);box.innerHTML=(last?md(last):'')+`<p class="thinking">🔎 يبحث في مكتبة الهيئة: ${esc(query)}</p>`;
-   const r=kbSearch(query),a=artSearch(query);r.forEach(d=>used.add(d.id));a.forEach(x=>used.add(x.d));
-   if(!r.length&&!a.length)return 'لا توجد نتائج في المكتبة لهذه الكلمات. جرّب مرادفات أو كلمات أخرى، أو أجب من معرفتك مع التنبيه.';
-   return {documents:r.sort((x,y)=>String(y.upd||y.d).localeCompare(String(x.upd||x.d))).map(d=>({title:d.t,category:d.cat,issue_date:d.d,last_update:d.upd,status:d.st,issuer:d.iss,url:d.u,verified_from_official_source:!!d.v,key_points:d.p})),
-    articles:a.map(x=>{const D=KB.find(d=>d.id===x.d)||{};return {document:D.t,document_status:D.st,reference:x.r,heading:x.h,url:D.u,...(x.u?{previous_or_base_text:x.x,amended_by:x.u.by,amendment_date:x.u.date,amendment_type:x.u.kind,current_text:x.u.new}:{current_text:x.x,amendment:'لا يوجد تعديل معروف حتى 2026-11-23'})}})};}}]:undefined;
+   const r=kbSearch(query),a=artSearch(query),c=circSearch(query,6),p=txtSearch(query,4);r.forEach(d=>used.add(d.id));a.forEach(x=>used.add(x.d));c.forEach(x=>usedX.set(RDS+x.i,'تعميم '+x.n+' – '+x.t));p.forEach(x=>usedX.set(RDS+x.id,x.t));
+   if(!r.length&&!a.length&&!c.length&&!p.length)return 'لا توجد نتائج في المكتبة لهذه الكلمات. جرّب مرادفات أو كلمات أخرى، أو أجب من معرفتك مع التنبيه.';
+   return {documents:r.sort((x,y)=>String(y.upd||y.d).localeCompare(String(x.upd||x.d))).map(d=>({title:d.t,category:d.cat,issue_date:d.d,last_update:d.upd,status:d.st,issuer:d.iss,url:d.u,verified_from_official_source:!!d.v,key_points:d.p,...(d.s?{official_summary:d.s}:{}),...(num(d.code)?{document_number:d.code}:{})})),
+    articles:a.map(x=>{const D=KB.find(d=>d.id===x.d)||{};return {document:D.t,document_status:D.st,reference:x.r,heading:x.h,url:D.u,...(x.u?{previous_or_base_text:x.x,amended_by:x.u.by,amendment_date:x.u.date,amendment_type:x.u.kind,current_text:x.u.new}:{current_text:x.x,amendment:'لا يوجد تعديل معروف حتى 2026-11-23'})}}),
+    circulars:c.map(x=>({number:x.n,title:x.t,issue_date:x.d,issuer:SRCN[x.s],category:x.c,status:'سارٍ حسب نظام الوثائق التنظيمية',summary:x.x,url:RDS+x.i})),
+    official_text_excerpts:p.map(x=>({document:x.t,type:x.ty,number:num(x.n)||undefined,issue_date:x.d,url:RDS+x.id,excerpt:x.x})),
+    ...(TXT?{}:{note:'النصوص الكاملة لم تكتمل بعد، اعتمد على الملخصات وأعد البحث بعد لحظات'})};}}]:undefined;
  sample(msgs,{cache:false,modelTier:'complex',signal:ctrl.signal,tools,onText:({text})=>{
    if(done||!text||text.startsWith('Thinking'))return;
    last=text;if(!queued){queued=true;requestAnimationFrame(paint)}
@@ -277,13 +353,20 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const v=q.value;q.value
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}});
 q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'});
 $('#clear').addEventListener('click',()=>{hist=[];save();render()});
-$('#libbtn').addEventListener('click',()=>{const l=$('#lib');l.hidden=!l.hidden;if(!l.hidden){renderLib();$('#libq').focus()}});
+$('#libbtn').addEventListener('click',()=>{panel('#lib');if(!$('#lib').hidden){renderLib();$('#libq').focus()}});
+$('#circbtn').addEventListener('click',()=>{panel('#circ');if(!$('#circ').hidden){renderCirc();$('#circq').focus()}});
+for(const id of ['#circq','#circsrc','#circcat','#circyr'])$(id).addEventListener(id==='#circq'?'input':'change',renderCirc);
+for(const [box,fn] of [['#liblist',()=>renderLib()],['#circlist',()=>renderCirc()]])$(box).addEventListener('click',e=>{
+ const sm=e.target.closest('p.sum');if(sm){sm.classList.toggle('open');return}
+ const b=e.target.closest('[data-ft]');if(!b)return;b.disabled=true;b.textContent='⏳ جاري تحميل النصوص الكاملة…';
+ loadTxt().then(fn).catch(()=>{b.disabled=false;b.textContent='تعذّر التحميل، اضغط للمحاولة مرة ثانية'})});
 $('#libq').addEventListener('input',renderLib);
 fetch('updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}).catch(()=>{});
 fetch('arts.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ARTS=j}).catch(()=>{});
+fetch('circs.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{CIRCS=j;circFilters();$('#circbtn').textContent=`📋 التعاميم (${CIRCS.length})`}).catch(()=>{$('#circbtn').hidden=true});
 fetch('kb.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{KB=j;$('#libbtn').textContent=`📚 مكتبة هيئة التأمين (${KB.length})`}).catch(()=>{$('#libbtn').hidden=true});
 renderChips();render();
-if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;if(!s)$('#off').style.display='block'}).catch(()=>{$('#off').style.display='block'})}
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;if(!s)$('#off').style.display='block';else loadTxt().catch(()=>{})}).catch(()=>{$('#off').style.display='block'})}
 else $('#off').style.display='block';
 }
 </script>
