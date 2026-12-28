@@ -95,11 +95,11 @@ button,select,.starter{touch-action:manipulation;-webkit-tap-highlight-color:tra
 <header><div class="wrap">
 <h1>مساعد الالتزام – قطاع التأمين</h1>
 <p>اسأل عن أي نظام أو لائحة أو تعميم، والجواب يجيك مع المرجع النظامي وخطوات التطبيق.</p>
-<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false"><span class="ic">⚖️ </span>الأنظمة<span class="n"></span></button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false"><span class="ic">📘 </span>اللوائح<span class="n"></span></button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false"><span class="ic">📏 </span>القواعد<span class="n"></span></button><button class="libbtn" data-lib="rest" type="button" aria-expanded="false"><span class="ic">📚 </span>باقي المكتبة<span class="n"></span></button><button class="libbtn" id="circbtn" type="button" aria-expanded="false"><span class="ic">📋 </span>التعاميم<span class="n"></span></button></div></div>
+<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false"><span class="ic">⚖️ </span>الأنظمة<span class="n"></span></button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false"><span class="ic">📘 </span>اللوائح<span class="n"></span></button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false"><span class="ic">📏 </span>القواعد<span class="n"></span></button><button class="libbtn" data-lib="تعليمات" type="button" aria-expanded="false"><span class="ic">📝 </span>التعليمات<span class="n"></span></button><button class="libbtn" data-lib="سياسات" type="button" aria-expanded="false"><span class="ic">🧭 </span>السياسات<span class="n"></span></button><button class="libbtn" data-lib="وثائق موحدة" type="button" aria-expanded="false"><span class="ic">📄 </span>الوثائق الموحدة<span class="n"></span></button><button class="libbtn" data-lib="أطر وأدلة" type="button" aria-expanded="false"><span class="ic">🗂️ </span>الأطر والأدلة<span class="n"></span></button><button class="libbtn" data-lib="مشاريع" type="button" aria-expanded="false"><span class="ic">🚧 </span>المشاريع<span class="n"></span></button><button class="libbtn" data-lib="info" type="button" aria-expanded="false"><span class="ic">ℹ️ </span>معلومات عامة<span class="n"></span></button><button class="libbtn" id="circbtn" type="button" aria-expanded="false"><span class="ic">📋 </span>التعاميم<span class="n"></span></button></div></div>
 </div></header>
 <section class="lib" id="lib" hidden><div class="wrap">
 <input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح والقواعد… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
-<div class="filters one"><select id="libcat" aria-label="القسم"><option value="">كل المكتبة</option><option value="أنظمة">الأنظمة</option><option value="لوائح">اللوائح</option><option value="قواعد">القواعد</option><option value="rest">باقي المكتبة</option></select></div>
+<div class="filters one"><select id="libcat" aria-label="القسم"><option value="">كل المكتبة</option><option value="أنظمة">الأنظمة</option><option value="لوائح">اللوائح</option><option value="قواعد">القواعد</option><option value="تعليمات">التعليمات</option><option value="سياسات">السياسات</option><option value="وثائق موحدة">الوثائق الموحدة</option><option value="أطر وأدلة">الأطر والأدلة</option><option value="مشاريع">المشاريع</option><option value="info">معلومات عامة</option></select></div>
 <div id="liblist"></div>
 </div></section>
 <section class="lib" id="circ" hidden><div class="wrap">
@@ -292,8 +292,8 @@ function render(){
 function srcHtml(m){return m.src&&m.src.length?`<h4>مصادر من مكتبة الهيئة</h4><ul>${m.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
 const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let libPage=1,circPage=1,libCat='';const PER=50;
-const MAIN=['أنظمة','لوائح','قواعد'],CATN={'أنظمة':'الأنظمة','لوائح':'اللوائح','قواعد':'القواعد',rest:'باقي المكتبة','':'كل المكتبة'};
-const inCat=(d,c)=>!c||(c==='rest'?!MAIN.includes(d.cat):d.cat===c);
+const SECT=["أنظمة", "لوائح", "قواعد", "تعليمات", "سياسات", "وثائق موحدة", "أطر وأدلة", "مشاريع"],CATN={'أنظمة':'الأنظمة','لوائح':'اللوائح','قواعد':'القواعد','تعليمات':'التعليمات','سياسات':'السياسات','وثائق موحدة':'الوثائق الموحدة','أطر وأدلة':'الأطر والأدلة','مشاريع':'المشاريع','info':'معلومات عامة','':'كل المكتبة'};
+const inCat=(d,c)=>!c||(c==='info'?!SECT.includes(d.cat):d.cat===c);
 function pager(kind,page,total){
  const pages=Math.ceil(total/PER);if(pages<=1)return '';
  return `<div class="pager"><button type="button" data-pg="${kind}" data-to="${page-1}"${page<=1?' disabled':''}>السابق</button><select data-pgsel="${kind}" aria-label="رقم الصفحة">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>صفحة ${i+1} من ${pages}</option>`).join('')}</select><button type="button" data-pg="${kind}" data-to="${page+1}"${page>=pages?' disabled':''}>التالي</button></div>`;
@@ -324,7 +324,7 @@ function renderCirc(){
  const L=circSearch(v,400,f);
  const pages=Math.max(1,Math.ceil(L.length/PER));if(circPage>pages)circPage=pages;
  const from=(circPage-1)*PER,shown=L.slice(from,from+PER);
- $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – تعاميم فقط، والأنظمة واللوائح والقواعد في أقسامها. المصدر: نظام الوثائق التنظيمية لهيئة التأمين (مسجلة فيه سارية) وتحديثات بوت الرصد. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
+ $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – تعاميم فقط، والأنظمة واللوائح وباقي الوثائق في أقسامها. المصدر: نظام الوثائق التنظيمية لهيئة التأمين (مسجلة فيه سارية) وتحديثات بوت الرصد. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
   +shown.map(c=>`<div class="doc"><a href="${esc(cu(c))}" target="_blank" rel="noopener">${esc(c.t)}</a>${c.st?`<span class="tag live">${esc(c.st.split(' – ')[0])}</span>`:''}${c.v===0?'<span class="tag">يحتاج تحقق</span>':''}<small>${esc([c.n?'رقم التعميم: '+c.n:'رقم التعميم غير متوفر',c.d,SRCN[c.s]||'',c.c].filter(Boolean).join(' – '))}</small>${c.x?`<p class="sum">${esc(c.x)}</p>`:''}${c.p&&c.p.length?`<ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')+pager('circ',circPage,L.length)+(v&&circPage===1?ftHtml('circs',v):'');
 }
 function libSync(){document.querySelectorAll('[data-lib]').forEach(b=>b.setAttribute('aria-expanded',!$('#lib').hidden&&b.dataset.lib===libCat))}
@@ -347,7 +347,7 @@ async function localAsk(text){
  if(a.length){L.push('### المواد ذات العلاقة');a.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
  if(c.length){L.push('### التعاميم');c.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
  if(p.length){L.push('### من النص الرسمي');p.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
- if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح أقسام الأنظمة واللوائح والقواعد أو 📋 التعاميم.');
+ if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح أقسام المكتبة أو 📋 التعاميم.');
  const src=[...r.map(d=>({t:d.t,u:d.u})),...c.map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
  hist[idx]={role:'assistant',content:L.join('\n'),src,local:true};
  busy=false;send.disabled=false;save();
