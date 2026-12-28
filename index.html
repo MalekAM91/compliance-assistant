@@ -91,7 +91,7 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 </div></section>
 <section class="lib" id="circ" hidden><div class="wrap">
 <input id="circq" type="search" placeholder="ابحث برقم التعميم أو موضوعه… مثال: المستفيد الحقيقي" aria-label="بحث في التعاميم">
-<div class="filters"><select id="circsrc" aria-label="الجهة المصدرة"><option value="">كل الجهات</option><option value="ia">هيئة التأمين</option><option value="sama">البنك المركزي السعودي</option><option value="chi">مجلس الضمان الصحي</option></select><select id="circcat" aria-label="التصنيف"><option value="">كل التصنيفات</option></select><select id="circyr" aria-label="السنة"><option value="">كل السنوات</option></select></div>
+<div class="filters"><select id="circsrc" aria-label="الجهة المصدرة"><option value="">كل الجهات</option><option value="ia">هيئة التأمين</option><option value="sama">البنك المركزي السعودي</option><option value="chi">مجلس الضمان الصحي</option><option value="cma">هيئة السوق المالية</option></select><select id="circcat" aria-label="التصنيف"><option value="">كل التصنيفات</option></select><select id="circyr" aria-label="السنة"><option value="">كل السنوات</option></select></div>
 <div id="circlist"></div>
 </div></section>
 
@@ -147,7 +147,7 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 - النسخ القديمة من الوثيقة (2018) استخدمت أياماً هجرية. المعمول به حالياً هو أيام العمل كما سبق. وإذا سُئلت عن تفصيل غير مذكور هنا، مثل جدول المستندات حسب نوع المطالبة أو متطلبات النظام التقني لإدارة المطالبات أو أسس الاستهلاك، فأجب بما تعرفه ونبّه إلى ضرورة الرجوع لنص التعليمات.
 
 أداة المكتبة: لديك أداة search_ia_library ترجع (documents) وثائق هيئة التأمين و(articles) موادها وفقراتها مُلخّصة من النص الرسمي: اللائحة التنفيذية لنظام المراقبة (م4–م81)، ولائحة مكافحة الاحتيال (ف1–ف53)، ولائحة الوسطاء والوكلاء، ولائحة إعادة التأمين، ووثيقة المركبات الإلزامي، وقواعد الشامل، وقواعد التقنية المالية التأمينية.
-وتشمل المكتبة كامل نظام الوثائق التنظيمية لهيئة التأمين (rds.ia.gov.sa، 410 وثيقة مسجلة فيه سارية): 54 نظاماً ولائحة وقاعدة وتعليمات وإطاراً ضمن (documents)، و356 تعميماً ضمن (circulars) برقم التعميم وتاريخه وجهته وملخصه الرسمي، و(official_text_excerpts) مقتطفات حرفية من النص الرسمي الكامل للوثائق.
+وتشمل المكتبة كامل نظام الوثائق التنظيمية لهيئة التأمين (rds.ia.gov.sa) بدون تكرار: الأنظمة واللوائح والقواعد والتعليمات والأدلة ضمن (documents) ومع كل منها related_circulars (التعميم الذي صدرت أو اعتُمدت به، والنسخ السابقة)، والتعاميم فقط ضمن (circulars) برقم التعميم وتاريخه وجهته وملخصه، و(official_text_excerpts) مقتطفات حرفية من النص الرسمي الكامل.
 - استشهد برقم التعميم وتاريخه كما وردا في number وissue_date حرفياً، وبالنص من excerpt عند توفره مع ذكر أنه مقتطف من النص الرسمي. المقتطفات مستخرجة آلياً من ملفات PDF وقد تكون بعض الكلمات ملتصقة، فصحّح الفراغات فقط ولا تغيّر المعنى أو الأرقام.
 - التعاميم الصادرة من البنك المركزي السعودي أو مجلس الضمان الصحي صدرت قبل انتقال الإشراف لهيئة التأمين، وما زالت مسجلة سارية في نظام الهيئة؛ اذكر الجهة المصدرة كما هي مع هذا التوضيح.
 - إذا ظهر تعميم لاحق يعدّل أو يلحق أو يحدّث وثيقة أو تعميماً سابقاً (مثل: إلحاقاً بالتعميم رقم…، تعديل المادة…، تحديث…) فطبّق قاعدة السابق ثم الحالي الواردة أدناه.
@@ -182,7 +182,9 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 
 let KB=[],ARTS=[],UPD=[],CIRCS=[],TXT=null,txtP=null;
 const RDS='https://rds.ia.gov.sa/ar/documents/',TXTV='20261228';
-const SRCN={ia:'هيئة التأمين',sama:'البنك المركزي السعودي',chi:'مجلس الضمان الصحي'};
+const SRCN={ia:'هيئة التأمين',sama:'البنك المركزي السعودي',chi:'مجلس الضمان الصحي',cma:'هيئة السوق المالية'};
+const cu=c=>c.u||RDS+c.i,cx=c=>[c.x,...(c.p||[])].filter(Boolean).join(' ');
+const ROLE={issue:'صدرت أو اعتُمدت بالتعميم',prev:'نسخة سابقة: التعميم',rel:'مرتبطة بالتعميم'};
 const norm=s=>(s||'').replace(/[ً-ْـٔ]/g,'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
 const toks=s=>norm(s).split(/[^\p{L}\p{N}%]+/u).map(w=>w.replace(/^(وال|بال|كال|فال|لل|ال)/,'')).filter(w=>w.length>1);
 const numsOf=s=>(norm(s).match(/\d+/g)||[]);
@@ -206,7 +208,7 @@ function circSearch(q,n=400,f={}){
  const L=CIRCS.filter(c=>(!f.s||c.s===f.s)&&(!f.c||c.c===f.c)&&(!f.y||c.d.startsWith(f.y)));
  if(!qt.length&&!qn.length)return L.slice(0,n);
  const cq=core(qt),need=Math.max(1,Math.ceil(cq.length*0.6));
- return L.map(c=>{if(!c._T){c._T=toks(c.t);c._X=toks(c.x+' '+c.c);c._N=norm(c.n)}
+ return L.map(c=>{if(!c._T){c._T=toks(c.t);c._X=toks(cx(c)+' '+c.c);c._N=norm(c.n)}
   let s=0,h=0;for(const w of qt){let m=0;if(c._T.some(x=>x.includes(w)||w.includes(x)&&x.length>2)){s+=3;m=1}if(c._X.some(x=>x.includes(w))){s+=1;m=1}if(cq.includes(w))h+=m}
   let num=0;for(const k of qn)if(c._N.includes(k)){s+=8;num=1}
   return {c,s,ok:num||h>=need}}).filter(x=>x.ok&&x.s>0).sort((a,b)=>b.s-a.s||b.c.d.localeCompare(a.c.d)).slice(0,n).map(x=>x.c);
@@ -273,7 +275,7 @@ function pager(kind,page,total){
  const pages=Math.ceil(total/PER);if(pages<=1)return '';
  return `<div class="pager"><button type="button" data-pg="${kind}" data-to="${page-1}"${page<=1?' disabled':''}>السابق</button><select data-pgsel="${kind}" aria-label="رقم الصفحة">${Array.from({length:pages},(_,i)=>`<option value="${i+1}"${i+1===page?' selected':''}>صفحة ${i+1} من ${pages}</option>`).join('')}</select><button type="button" data-pg="${kind}" data-to="${page+1}"${page>=pages?' disabled':''}>التالي</button></div>`;
 }
-const docHtml=d=>`<div class="doc"><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${esc(d.cat)}</span>${d.st?`<span class="tag ${/مشروع|غير نافذ/.test(d.st)?'draft':/أحدث|سارٍ/.test(d.st)?'live':''}">${esc(d.st.split(' – ')[0])}</span>`:''}${d.v?'':'<span class="tag">يحتاج تحقق</span>'}<small>${esc([d.iss,d.d,d.upd&&d.upd!==d.d?'آخر تحديث: '+d.upd:'',num(d.code)?'رقم الوثيقة: '+d.code:''].filter(Boolean).join(' – '))}</small>${d.st&&d.st.includes(' – ')?`<small>⚠️ ${esc(d.st.split(' – ').slice(1).join(' – '))}</small>`:''}<ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.s&&!d.id.startsWith('rds')?`<details><summary>ملخص الهيئة في نظام الوثائق التنظيمية</summary><p>${esc(d.s)}</p></details>`:''}${(()=>{const A=ARTS.filter(a=>a.d===d.id);return A.length?`<details><summary>المواد والفقرات (${A.length})</summary>${A.map(a=>`<p><strong>${esc(a.r)} – ${esc(a.h)}:</strong> ${esc(a.x)}${a.u?`<br><em>🔄 ${a.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله / عُدّل بـ'}: ${esc(a.u.by)}${a.u.date?' – '+esc(a.u.date):''}</em><br><strong>${a.u.kind==='مشروع'?'النص المقترح':'النص الحالي'}:</strong> ${esc(a.u.new)}`:''}</p>`).join('')}</details>`:''})()}</div>`;
+const docHtml=d=>`<div class="doc"><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${esc(d.cat)}</span>${d.st?`<span class="tag ${/مشروع|غير نافذ/.test(d.st)?'draft':/أحدث|سارٍ/.test(d.st)?'live':''}">${esc(d.st.split(' – ')[0])}</span>`:''}${d.v?'':'<span class="tag">يحتاج تحقق</span>'}<small>${esc([d.iss,d.d,d.upd&&d.upd!==d.d?'آخر تحديث: '+d.upd:'',num(d.code)?'رقم الوثيقة: '+d.code:''].filter(Boolean).join(' – '))}</small>${d.st&&d.st.includes(' – ')?`<small>⚠️ ${esc(d.st.split(' – ').slice(1).join(' – '))}</small>`:''}<ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.ic&&d.ic.length?`<small>📋 ${d.ic.map(c=>`${ROLE[c.r]||ROLE.rel} <a href="${RDS+esc(c.i)}" target="_blank" rel="noopener">${esc(c.n)}</a> (${esc(c.d)})`).join(' • ')}</small>`:''}${d.s&&!d.id.startsWith('rds')?`<details><summary>ملخص الهيئة في نظام الوثائق التنظيمية</summary><p>${esc(d.s)}</p></details>`:''}${(()=>{const A=ARTS.filter(a=>a.d===d.id);return A.length?`<details><summary>المواد والفقرات (${A.length})</summary>${A.map(a=>`<p><strong>${esc(a.r)} – ${esc(a.h)}:</strong> ${esc(a.x)}${a.u?`<br><em>🔄 ${a.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله / عُدّل بـ'}: ${esc(a.u.by)}${a.u.date?' – '+esc(a.u.date):''}</em><br><strong>${a.u.kind==='مشروع'?'النص المقترح':'النص الحالي'}:</strong> ${esc(a.u.new)}`:''}</p>`).join('')}</details>`:''})()}</div>`;
 function renderLib(){
  const v=$('#libq').value.trim();const list=v?kbSearch(v,500):KB;
  const pages=Math.max(1,Math.ceil(list.length/PER));if(libPage>pages)libPage=pages;
@@ -299,8 +301,8 @@ function renderCirc(){
  const L=circSearch(v,400,f);
  const pages=Math.max(1,Math.ceil(L.length/PER));if(circPage>pages)circPage=pages;
  const from=(circPage-1)*PER,shown=L.slice(from,from+PER);
- $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – المصدر: نظام الوثائق التنظيمية لهيئة التأمين، وكلها مسجلة فيه سارية. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
-  +shown.map(c=>`<div class="doc"><a href="${RDS+esc(c.i)}" target="_blank" rel="noopener">${esc(c.t)}</a><small>رقم التعميم: ${esc(c.n)} – ${esc(c.d)} – ${esc(SRCN[c.s]||'')} – ${esc(c.c)}</small>${c.x?`<p class="sum">${esc(c.x)}</p>`:''}</div>`).join('')+pager('circ',circPage,L.length)+(v&&circPage===1?ftHtml('circs',v):'');
+ $('#circlist').innerHTML=`<p class="used">${L.length} تعميم${v?' مطابق':''} من ${CIRCS.length}${L.length>PER?` – المعروض ${from+1} إلى ${from+shown.length}`:''} – تعاميم فقط، والأنظمة واللوائح في 📚 المكتبة. المصدر: نظام الوثائق التنظيمية لهيئة التأمين (مسجلة فيه سارية) وتحديثات بوت الرصد. اضغط على الملخص لعرضه كاملاً.</p>`+pager('circ',circPage,L.length)
+  +shown.map(c=>`<div class="doc"><a href="${esc(cu(c))}" target="_blank" rel="noopener">${esc(c.t)}</a>${c.st?`<span class="tag live">${esc(c.st.split(' – ')[0])}</span>`:''}${c.v===0?'<span class="tag">يحتاج تحقق</span>':''}<small>${esc([c.n?'رقم التعميم: '+c.n:'رقم التعميم غير متوفر',c.d,SRCN[c.s]||'',c.c].filter(Boolean).join(' – '))}</small>${c.x?`<p class="sum">${esc(c.x)}</p>`:''}${c.p&&c.p.length?`<ul>${c.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')+pager('circ',circPage,L.length)+(v&&circPage===1?ftHtml('circs',v):'');
 }
 function panel(open){
  for(const [b,s] of [['#libbtn','#lib'],['#circbtn','#circ']]){const on=s===open&&$(s).hidden;$(s).hidden=!on;$(b).setAttribute('aria-expanded',on)}
@@ -316,10 +318,10 @@ async function localAsk(text){
  const cut=(x,n)=>x&&x.length>n?x.slice(0,n)+'…':x||'',L=['### نتائج البحث في مكتبة الهيئة','هذي أقرب الأنظمة والمواد والتعاميم لسؤالك من مكتبة الهيئة. الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.'];
  if(r.length){L.push('### الأنظمة واللوائح');r.forEach(d=>L.push(`- **${d.t}** (${[d.cat,d.d].filter(Boolean).join(' – ')}): ${cut(d.p[0]||d.s,240)}`))}
  if(a.length){L.push('### المواد ذات العلاقة');a.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
- if(c.length){L.push('### التعاميم');c.forEach(x=>L.push(`- **تعميم رقم ${x.n} (${x.d}) – ${x.t}:** ${cut(x.x,280)}`))}
+ if(c.length){L.push('### التعاميم');c.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
  if(p.length){L.push('### من النص الرسمي');p.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
  if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح 📚 المكتبة أو 📋 التعاميم.');
- const src=[...r.map(d=>({t:d.t,u:d.u})),...c.map(x=>({t:'تعميم '+x.n+' – '+x.t,u:RDS+x.i})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
+ const src=[...r.map(d=>({t:d.t,u:d.u})),...c.map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
  hist[idx]={role:'assistant',content:L.join('\n'),src,local:true};
  busy=false;send.disabled=false;save();
  box.innerHTML=md(hist[idx].content)+srcHtml(hist[idx])+`<div class="tools"><button type="button" data-copy="${idx}">نسخ الإجابة</button></div>`;
@@ -361,11 +363,11 @@ async function ask(text){
   description:'يبحث في مكتبة هيئة التأمين السعودية: الأنظمة واللوائح والقواعد (documents) وموادها (articles)، وكل التعاميم المسجلة في نظام الوثائق التنظيمية برقمها وتاريخها وملخصها (circulars)، ومقتطفات من النص الرسمي الكامل (official_text_excerpts). استدعها قبل الإجابة عن أي سؤال يخص هيئة التأمين، وأكثر من مرة بكلمات مختلفة، ويمكن البحث برقم التعميم.',
   inputSchema:{type:'object',properties:{query:{type:'string',description:'كلمات البحث بالعربية'}},required:['query']},
   execute:({query})=>{clearTimeout(idle);box.innerHTML=(last?md(last):'')+`<p class="thinking">🔎 يبحث في مكتبة الهيئة: ${esc(query)}</p>`;
-   const r=kbSearch(query),a=artSearch(query),c=circSearch(query,6),p=txtSearch(query,4);r.forEach(d=>used.add(d.id));a.forEach(x=>used.add(x.d));c.forEach(x=>usedX.set(RDS+x.i,'تعميم '+x.n+' – '+x.t));p.forEach(x=>usedX.set(RDS+x.id,x.t));
+   const r=kbSearch(query),a=artSearch(query),c=circSearch(query,6),p=txtSearch(query,4);r.forEach(d=>used.add(d.id));a.forEach(x=>used.add(x.d));c.forEach(x=>usedX.set(cu(x),'تعميم '+(x.n||'')+' – '+x.t));p.forEach(x=>usedX.set(RDS+x.id,x.t));
    if(!r.length&&!a.length&&!c.length&&!p.length)return 'لا توجد نتائج في المكتبة لهذه الكلمات. جرّب مرادفات أو كلمات أخرى، أو أجب من معرفتك مع التنبيه.';
-   return {documents:r.sort((x,y)=>String(y.upd||y.d).localeCompare(String(x.upd||x.d))).map(d=>({title:d.t,category:d.cat,issue_date:d.d,last_update:d.upd,status:d.st,issuer:d.iss,url:d.u,verified_from_official_source:!!d.v,key_points:d.p,...(d.s?{official_summary:d.s}:{}),...(num(d.code)?{document_number:d.code}:{})})),
+   return {documents:r.sort((x,y)=>String(y.upd||y.d).localeCompare(String(x.upd||x.d))).map(d=>({title:d.t,category:d.cat,issue_date:d.d,last_update:d.upd,status:d.st,issuer:d.iss,url:d.u,verified_from_official_source:!!d.v,key_points:d.p,...(d.s?{official_summary:d.s}:{}),...(num(d.code)?{document_number:d.code}:{}),...(d.ic?{related_circulars:d.ic.map(c=>({role:ROLE[c.r]||ROLE.rel,number:c.n,date:c.d,url:RDS+c.i}))}:{})})),
     articles:a.map(x=>{const D=KB.find(d=>d.id===x.d)||{};return {document:D.t,document_status:D.st,reference:x.r,heading:x.h,url:D.u,...(x.u?{previous_or_base_text:x.x,amended_by:x.u.by,amendment_date:x.u.date,amendment_type:x.u.kind,current_text:x.u.new}:{current_text:x.x,amendment:'لا يوجد تعديل معروف حتى 2026-11-23'})}}),
-    circulars:c.map(x=>({number:x.n,title:x.t,issue_date:x.d,issuer:SRCN[x.s],category:x.c,status:'سارٍ حسب نظام الوثائق التنظيمية',summary:x.x,url:RDS+x.i})),
+    circulars:c.map(x=>({number:x.n||'رقم التعميم غير متوفر',title:x.t,issue_date:x.d,issuer:SRCN[x.s],category:x.c,status:x.st||'سارٍ حسب نظام الوثائق التنظيمية',summary:x.x||undefined,key_points:x.p,verified_from_official_source:x.v!==0,url:cu(x)})),
     official_text_excerpts:p.map(x=>({document:x.t,type:x.ty,number:num(x.n)||undefined,issue_date:x.d,url:RDS+x.id,excerpt:x.x})),
     ...(TXT?{}:{note:'النصوص الكاملة لم تكتمل بعد، اعتمد على الملخصات وأعد البحث بعد لحظات'})};}}]:undefined;
  sample(msgs,{cache:false,modelTier:'complex',signal:ctrl.signal,tools,onText:({text})=>{
