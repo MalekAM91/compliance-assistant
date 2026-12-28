@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -23,7 +23,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--green);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 22px}
-.wrap{max-width:860px;margin:0 auto}
+:root{--mw:860px}
+.wrap{max-width:var(--mw);margin:0 auto}
 h1{font:700 clamp(26px,4vw,38px)/1.15 "Readex Pro",sans-serif;margin:0 0 6px;text-wrap:balance}
 header p{margin:0 0 16px;color:var(--lime);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.chips{display:contents}
@@ -52,7 +53,7 @@ textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);color:var(--ink);max-height:160px;min-height:48px}
 .send{font:700 16px "IBM Plex Sans Arabic",sans-serif;background:var(--green);color:#fff;border:0;border-radius:12px;padding:0 20px;height:48px;cursor:pointer}
 .send:disabled{opacity:.5;cursor:default}
-.bar{display:flex;justify-content:space-between;gap:8px;max-width:860px;margin:0 auto 8px;font-size:13px;color:var(--mute)}
+.bar{display:flex;justify-content:space-between;gap:8px;max-width:var(--mw);margin:0 auto 8px;font-size:13px;color:var(--mute)}
 .bar button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:32px}
 .rights{text-align:center;font-size:12px;color:var(--mute);margin:6px 0 0}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
@@ -79,13 +80,21 @@ textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--l
 .doc p.ex{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0}
 .lib h4{font:600 16px/1.4 "Readex Pro",sans-serif;margin:16px 0 4px;color:light-dark(var(--green),var(--lime))}
 @media(prefers-reduced-motion:no-preference){.msg{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+button,select,.starter{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.chip:hover{background:#ffffff1f}.chip[aria-pressed=true]:hover{background:var(--lime)}.libbtn:hover{filter:brightness(1.06)}.starter:hover{border-color:var(--green)}.doc a:hover{text-decoration:underline}}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+@media (max-width:600px){.libbtn .n{display:block;font-size:.92em}}
+@media (max-width:420px){.libbtn .ic{display:none}.libs{gap:5px}.grid{gap:5px}}
+@media (min-width:1400px){:root{--mw:1040px}body{font-size:17px}}
+@media (min-width:1900px){:root{--mw:1180px}}
+@media (max-height:520px) and (orientation:landscape){header{padding-top:14px;padding-bottom:14px}.composer{position:static;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}main{padding-bottom:16px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>مساعد الالتزام – قطاع التأمين</h1>
 <p>اسأل عن أي نظام أو لائحة أو تعميم، والجواب يجيك مع المرجع النظامي وخطوات التطبيق.</p>
-<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false">⚖️ الأنظمة</button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false">📘 اللوائح</button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false">📏 القواعد</button><button class="libbtn" data-lib="rest" type="button" aria-expanded="false">📚 باقي المكتبة</button><button class="libbtn" id="circbtn" type="button" aria-expanded="false">📋 التعاميم</button></div></div>
+<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false"><span class="ic">⚖️ </span>الأنظمة<span class="n"></span></button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false"><span class="ic">📘 </span>اللوائح<span class="n"></span></button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false"><span class="ic">📏 </span>القواعد<span class="n"></span></button><button class="libbtn" data-lib="rest" type="button" aria-expanded="false"><span class="ic">📚 </span>باقي المكتبة<span class="n"></span></button><button class="libbtn" id="circbtn" type="button" aria-expanded="false"><span class="ic">📋 </span>التعاميم<span class="n"></span></button></div></div>
 </div></header>
 <section class="lib" id="lib" hidden><div class="wrap">
 <input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح والقواعد… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
@@ -274,6 +283,7 @@ function render(){
   :`<div class="msg"><div class="a${m.err?' err':''}" id="m${i}">${m.err?esc(m.content):md(m.content)+srcHtml(m)}${m.err?'':`<div class="tools"><button type="button" data-copy="${i}">نسخ الإجابة</button></div>`}</div></div>`).join('');
 }
 function srcHtml(m){return m.src&&m.src.length?`<h4>مصادر من مكتبة الهيئة</h4><ul>${m.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
+const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let libPage=1,circPage=1,libCat='';const PER=50;
 const MAIN=['أنظمة','لوائح','قواعد'],CATN={'أنظمة':'الأنظمة','لوائح':'اللوائح','قواعد':'القواعد',rest:'باقي المكتبة','':'كل المكتبة'};
 const inCat=(d,c)=>!c||(c==='rest'?!MAIN.includes(d.cat):d.cat===c);
@@ -398,9 +408,9 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const v=q.value;q.value
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}});
 q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'});
 $('#clear').addEventListener('click',()=>{hist=[];save();render()});
-document.querySelectorAll('[data-lib]').forEach(b=>b.addEventListener('click',()=>{panel('#lib',b.dataset.lib);if(!$('#lib').hidden){libPage=1;renderLib();$('#libq').focus()}}));
+document.querySelectorAll('[data-lib]').forEach(b=>b.addEventListener('click',()=>{panel('#lib',b.dataset.lib);if(!$('#lib').hidden){libPage=1;renderLib();if(desk)$('#libq').focus()}}));
 $('#libcat').addEventListener('change',e=>{libCat=e.target.value;libPage=1;libSync();renderLib()});
-$('#circbtn').addEventListener('click',()=>{panel('#circ');if(!$('#circ').hidden){renderCirc();$('#circq').focus()}});
+$('#circbtn').addEventListener('click',()=>{panel('#circ');if(!$('#circ').hidden){renderCirc();if(desk)$('#circq').focus()}});
 for(const id of ['#circq','#circsrc','#circcat','#circyr'])$(id).addEventListener(id==='#circq'?'input':'change',()=>{circPage=1;renderCirc()});
 for(const [box,fn] of [['#liblist',()=>renderLib()],['#circlist',()=>renderCirc()]])$(box).addEventListener('click',e=>{
  const sm=e.target.closest('p.sum');if(sm){sm.classList.toggle('open');return}
@@ -412,8 +422,8 @@ function setPage(kind,n){if(kind==='lib'){libPage=n;renderLib();$('#lib').scroll
 for(const box of ['#liblist','#circlist'])$(box).addEventListener('change',e=>{const sel=e.target.closest('[data-pgsel]');if(sel)setPage(sel.dataset.pgsel,+sel.value)});
 fetch('updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j.sort((a,b)=>String(b.date).localeCompare(String(a.date)))}).catch(()=>{});
 fetch('arts.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ARTS=j}).catch(()=>{});
-fetch('circs.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{CIRCS=j;circFilters();$('#circbtn').textContent=`📋 التعاميم (${CIRCS.length})`}).catch(()=>{$('#circbtn').hidden=true});
-fetch('kb.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{KB=j;document.querySelectorAll('[data-lib]').forEach(b=>{b.textContent=b.textContent.replace(/ \(\d+\)$/,'')+` (${KB.filter(d=>inCat(d,b.dataset.lib)).length})`});[...$('#libcat').options].forEach(o=>o.textContent=`${CATN[o.value]} (${KB.filter(d=>inCat(d,o.value)).length})`)}).catch(()=>{document.querySelectorAll('[data-lib]').forEach(b=>b.hidden=true)});
+fetch('circs.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{CIRCS=j;circFilters();$('#circbtn').querySelector('.n').textContent=` (${CIRCS.length})`}).catch(()=>{$('#circbtn').hidden=true});
+fetch('kb.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{KB=j;document.querySelectorAll('[data-lib]').forEach(b=>{b.querySelector('.n').textContent=` (${KB.filter(d=>inCat(d,b.dataset.lib)).length})`});[...$('#libcat').options].forEach(o=>o.textContent=`${CATN[o.value]} (${KB.filter(d=>inCat(d,o.value)).length})`)}).catch(()=>{document.querySelectorAll('[data-lib]').forEach(b=>b.hidden=true)});
 renderChips();render();
 const sampleP=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).then(x=>x||null,()=>null).then(x=>{sample=x;if(!x)$('#off').style.display='block';else loadTxt().catch(()=>{});return x});
 }
