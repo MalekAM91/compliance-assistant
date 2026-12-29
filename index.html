@@ -228,7 +228,7 @@ function kbSearch(q,n=5){
   for(const w of qt){if(T.some(x=>x.includes(w)||w.includes(x)&&x.length>2))s+=3;if(K.some(x=>x.includes(w)))s+=2;if(P.some(x=>x.includes(w)))s+=1}
   if(s>0)s+=refBoost(d.id);return {d,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.d);
 }
-const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش','متي','كيف','كم','هي','هو','ماهي','بها','لها','فيها','اللي','ايش','اي','وين']);
+const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش','متي','كيف','كم','هي','هو','ماهي','بها','لها','فيها','اللي','ايش','اي','وين','بين','فرق','الفرق','وش','شنو','عطني','اعطني','ابي','ممكن','لعملاء','عملاء']);
 const core=qt=>{const c=qt.filter(w=>!STOP.has(w));return c.length?c:qt};
 function circSearch(q,n=400,f={}){
  const qt=toks(q),qn=norm(q).match(/\d{2,}/g)||[];
@@ -354,7 +354,7 @@ function panel(open,cat=''){
  libSync();
 }
 function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
-function showQ(){const el=log.querySelector('.q');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function showQ(){$('#toolbar').scrollIntoView({behavior:'smooth',block:'start'})}
 function cov(t,q){const cq=core(toks(q)),T=toks(t);return cq.length?cq.filter(w=>T.some(x=>x.includes(w)||w.includes(x)&&x.length>3)).length/cq.length:0}
 function splitPts(label,x){const P=(x||'').split(/\s(?=\((?:[أ-ي]|هـ|\d{1,2})\)\s)/);return P.length>1?[`- ${label} ${P[0]}`,...P.slice(1).map(t=>`- ${t}`)]:[`- ${label} ${x}`]}
 function ordAr(n){const U=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'],T={2:'العشرون',3:'الثلاثون',4:'الأربعون',5:'الخمسون',6:'الستون',7:'السبعون',8:'الثمانون',9:'التسعون'};
@@ -384,13 +384,13 @@ function buildLocal(text){
   if(A.pv)prev.push({D,A});
   return []};
  const docLine=D=>{uD.add(D);ans.push(`- **${D.t}${D.d?' ('+D.d+')':''}:** ${(D.p||[]).filter(x=>!/^صدرت ب/.test(x)).slice(0,2).join(' ')||cut(D.s,300)}`);return []};
- const D0=r[0],A0=a[0],C0=c[0],it=[];
+ const D0=[...r].sort((x,y)=>cov(y.t,text)-cov(x.t,text))[0],A0=a[0],C0=c[0],it=[];
  const AD=D0?artSearch(text,3,D0.id).find(x=>x!==A0):null;
  if(D0&&!AD&&!(A0&&A0.d===D0.id))it.push({o:0,v:cov(D0.t,text),d:1,f:()=>docLine(D0)});
  if(AD)it.push({o:0.5,v:cov(D0.t,text),art:1,f:()=>{uD.add(D0);return artLine(AD)}});
  if(A0){const D=KB.find(d=>d.id===A0.d)||{};it.push({o:1,v:Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text)),art:1,f:()=>artLine(A0)})}
  if(C0&&!(D0&&(D0.ic||[]).some(x=>x.i===C0.i)&&cov(D0.t,text)>=0.5))it.push({o:2,v:cov(C0.t,text),f:()=>{uC.add(C0);ans.push(`- **التعميم ${C0.n?'رقم '+C0.n:'(رقم غير متوفر)'} بتاريخ ${C0.d} (${C0.t}):** ${cut(cx(C0),320)}`);nas.push({C:C0,txt:C0.i?cut(docExcerpt([C0.i],text),900):'',ex:1});return []}});
- it.filter(x=>x.v>=(x.art?0.4:0.5)).sort((x,y)=>y.v-x.v||x.o-y.o).forEach(x=>x.f());
+ const ok=it.filter(x=>x.v>=(x.art?0.4:0.5));(ok.length?ok:it.filter(x=>x.v>=0.3).sort((x,y)=>y.v-x.v||x.o-y.o).slice(0,1)).sort((x,y)=>y.v-x.v||x.o-y.o).forEach(x=>x.f());
  if(uD.size){for(const D of uD)if(!nas.some(n=>n.D===D))nas.push({D,txt:cut(docExcerpt(ids(D),text),900),ex:1})}
  if(!ans.length&&p[0]){uP.add(p[0]);ans.push(`- **من النص الرسمي لـ ${p[0].t}${num(p[0].n)?' – '+p[0].n:''}:** ${cut(p[0].x,500)}`)}
  const L=['### الإجابة'];
