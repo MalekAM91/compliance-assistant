@@ -177,8 +177,8 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 طريقة العمل (إلزامية):
 1) قبل الإجابة ابحث 2 إلى 4 مرات بكلمات مختلفة: الموضوع، ومرادفاته، والجهة أو الوثيقة، ورقم المادة إن ذُكر (مثال: "مطالبات تسوية مدد"، "شكاوى"، "مسؤول الالتزام").
 2) في قسم "المرجع النظامي" اذكر لكل حكم: اسم الوثيقة، ورقم المادة أو الفقرة كما في reference (مثل: اللائحة التنفيذية – المادة 44 فقرة 2)، ثم مضمونها بدقة مع الأرقام والمدد كما وردت دون تغيير.
-3) أضف قسم "### المواد ذات العلاقة" تسرد فيه كل مادة أو فقرة استخدمتها بسطر: **الوثيقة – المادة/الفقرة – العنوان:** المضمون.
-4) لا تخترع أرقام مواد غير موجودة في نتائج الأداة. إن لم تجد المادة فقل ذلك صراحة وأجب من معرفتك مع التنبيه.
+3) أضف قسم "### المواد ذات العلاقة" تسرد فيه فقط المواد والفقرات التي استخدمتها في الإجابة وتجاوب السؤال مباشرة، بسطر: **الوثيقة – المادة/الفقرة – العنوان:** المضمون.
+4) لا تخترع أرقام مواد غير موجودة في نتائج الأداة. إن لم تجد المادة فقل ذلك صراحة، وإن أضفت شيئاً من معرفتك فاكتبه تحت "(من المعرفة العامة – يحتاج تحقق)" وبدون أرقام مواد أو تعاميم.
 5) current_text في المواد صياغة مختصرة دقيقة، أما official_text فهو النص الرسمي حرفياً. إن لم يوجد official_text فانقل من official_text_excerpts، وأحِل للرابط الرسمي للنص الكامل.
 6) النتائج التي verified_from_official_source فيها false أو تبدأ بـ(من المعرفة العامة) نبّه إلى التحقق منها.
 8) قاعدة "السابق ثم الحالي" (إلزامية) لكل مادة لها amended_by:
@@ -195,6 +195,12 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
  - في المرجع النظامي اكتب بجانب كل حكم حالته: (نافذ) أو (مشروع غير نافذ) أو (يسري من تاريخ…)، مع آخر تاريخ تحديث.
  - المكتبة محدّثة حتى 28 ديسمبر 2026 (ومنها كامل نظام الوثائق التنظيمية للهيئة)، وما بعده يلتقطه بوت الرصد اليومي. لا تذكر "ساما" كجهة حالية، فالجهة المختصة هيئة التأمين.
 7) قارن بين الأحكام إن تعارضت (مثل مدد المطالبات في اللائحة التنفيذية مقابل وثيقة المركبات) ووضح أيها الأخص والأحدث.
+
+قاعدة الصلة (أهم قاعدة، وتتقدم على أي قاعدة أخرى):
+- كل بند في الإجابة والنص النظامي والتفصيل والمواد ذات العلاقة والمراجع لازم يجاوب السؤال نفسه مباشرة. لا تضف مادة أو تعميماً أو وثيقة لمجرد تشابه كلمة: "الالتزامات" بمعنى الخصوم المالية ليست "الالتزام" بمعنى الامتثال، و"إسناد المهام" ليس "مهام إدارة الالتزام".
+- إذا ذكر السائل جهة أو لائحة بعينها فاجعل الإجابة من نصوصها، ولا تضف جهة أخرى إلا إذا طلبها أو كان النص يحيل إليها صراحة.
+- قبل الإرسال راجع كل مرجع ونص واسأل: هل يجاوب السؤال؟ إذا لا، احذفه. القليل الدقيق أفضل من الكثير البعيد.
+- إذا ما لقيت نصاً يجاوب السؤال فقل ذلك صراحة في سطر واحد، ولا تملأ الإجابة بمواد قريبة أو عامة.
 
 قواعد الإجابة:
 - اكتب بالعربية الواضحة المباشرة، ويمكن استخدام المصطلحات الإنجليزية الشائعة بين قوسين.
@@ -230,7 +236,7 @@ function kbSearch(q,n=5){
   for(const w of qt){if(T.some(x=>x.includes(w)||w.includes(x)&&x.length>2))s+=3;if(K.some(x=>x.includes(w)))s+=2;if(P.some(x=>x.includes(w)))s+=1}
   if(s>0)s+=refBoost(d.id);return {d,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.d);
 }
-const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش','متي','كيف','كم','هي','هو','ماهي','بها','لها','فيها','اللي','ايش','اي','وين','بين','فرق','الفرق','وش','شنو','عطني','اعطني','ابي','ممكن','لعملاء','عملاء','تجاه','حسب','التزامات','تزامات','اداره','واجبات']);
+const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش','متي','كيف','كم','هي','هو','ماهي','بها','لها','فيها','اللي','ايش','اي','وين','بين','فرق','الفرق','وش','شنو','عطني','اعطني','ابي','ممكن','لعملاء','عملاء','تجاه','حسب','التزامات','تزامات','اداره','واجبات','او','حيال','ايضا','كذلك','بخصوص','وما','له','لها','لهم','ابرز','اهم','checklist','قائمه','اسوي','يحق','يجوز','اذا','لو','شروط','متطلبات','احكام','ضوابط','اجراءات','معايير','لائحه','تعليمات','يلزم','رفع']);
 const core=qt=>{const c=qt.filter(w=>!STOP.has(w));return c.length?c:qt};
 function circSearch(q,n=400,f={}){
  const qt=toks(q),qn=norm(q).match(/\d{2,}/g)||[];
@@ -366,7 +372,15 @@ function namedDocs(q){const n=norm(q),out=[],add=D=>{if(D&&!out.includes(D))out.
  return out}
 const fam=id=>id==='cmacgr'||/السوق المالية/.test((KB.find(d=>d.id===id)||{}).iss||'')?'cma':'ia';
 const mt=(x,w)=>(x.includes(w)&&!(w==='التزام'&&/^التزامات/.test(x)))||(w.includes(x)&&x.length>3);
-function cov(t,q){const cq=core(toks(q)),T=toks(t);return cq.length?cq.filter(w=>T.some(x=>mt(x,w))).length/cq.length:0}
+let DF=null;const IDF=new Map();
+function dfInit(){if(DF||!KB.length)return DF;DF=new Map();const S=[...KB.map(d=>d.t+' '+(d.kw||'')+' '+(d.p||[]).join(' ')),...ARTS.map(a=>a.h+' '+a.x),...CIRCS.map(c=>c.t)];DF.N=S.length;for(const x of S)for(const k of new Set(toks(x)))DF.set(k,(DF.get(k)||0)+1);return DF}
+function qn(w){const D=dfInit();if(!D||D.has(w)||w.length<4)return w;for(const p of ['و','ل','ب','ف','ك']){const s=w.slice(1);if(w[0]===p&&D.has(s))return s}return w}
+function idf(w){const D=dfInit();if(!D)return 1;if(IDF.has(w))return IDF.get(w);let n=D.get(w)||0;if(!n){for(const [k,c] of D)if(k.length>w.length&&k.includes(w))n=Math.max(n,c)}const v=n?Math.log((D.N+1)/(n+1))+1:3;IDF.set(w,v);return v}
+const VAR={'مدد':['مده','زمني','ايام','خلال'],'مده':['مدد','زمني','ايام','خلال'],'مهله':['مده','مدد','ايام','فورا','خلال'],'وحده':['اداره'],'مؤشرات':['مؤشر','علامات','دلائل'],'بلاغ':['ابلاغ','اخطار','اشعار'],'اشتباه':['مشتبه','اشتباه']};
+function topw(q){const D=dfInit();let b=null,v=0;for(const w of new Set(core(toks(q)).map(qn))){if(!D||!(D.get(w)||[...D.keys()].some(k=>k.length>w.length&&k.includes(w))))continue;const x=idf(w);if(x>v){v=x;b=w}}return b}
+function bigram(t,q){const Q=toks(q).map(qn).filter(w=>!/[0-9a-z]/.test(w)),n=norm(t),e=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(Q.length<2)return true;for(let i=0;i+1<Q.length;i++){if(STOP.has(Q[i])&&STOP.has(Q[i+1]))continue;if(new RegExp(e(Q[i])+'\\s+(?:و?(?:ال|لل|بال))?'+e(Q[i+1])).test(n))return true}return false}
+function hasTop(t,q){const w=topw(q);if(!w)return true;const T=toks(t);return T.some(x=>mt(x,w)||(VAR[w]||[]).some(y=>mt(x,y)))}
+function cov(t,q){const cq=[...new Set(core(toks(q)).map(qn))],T=toks(t);if(!cq.length)return 0;let a=0,b=0;for(const w of cq){const v=idf(w);b+=v;if(T.some(x=>mt(x,w)||(VAR[w]||[]).some(y=>mt(x,y))))a+=v}return a/b}
 function splitPts(label,x){const P=(x||'').split(/\s(?=\((?:[أ-ي]|هـ|\d{1,2})\)\s)/);return P.length>1?[`- ${label} ${P[0]}`,...P.slice(1).map(t=>`- ${t}`)]:[`- ${label} ${x}`]}
 function ordAr(n){const U=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'],T={2:'العشرون',3:'الثلاثون',4:'الأربعون',5:'الخمسون',6:'الستون',7:'السبعون',8:'الثمانون',9:'التسعون'};
  if(n<=10)return U[n]||'';if(n<20)return (n===11?'الحادية':U[n-10])+' عشرة';const u=n%10,t=Math.floor(n/10);return u?(u===1?'الحادية':U[u])+' و'+T[t]:T[t]}
@@ -388,43 +402,49 @@ function buildLocal(text){
  text=syn(text);
  const r=kbSearch(text,5),a=artSearch(text,6),c=circSearch(text,6),p=txtSearch(text,4);
  const cut=(x,n)=>x&&x.length>n?x.slice(0,n)+'…':x||'',ans=[],nas=[],prev=[],uD=new Set(),uA=new Set(),uC=new Set(),uP=new Set();
- const ids=D=>[D.rid,...(D.ic||[]).map(x=>x.i)].filter(Boolean),issueOf=D=>(D.ic||[]).find(x=>x.r==='issue');
- const artLine=A=>{const D=KB.find(d=>d.id===A.d)||{},k=A.u&&A.u.kind,by=A.u?`${A.u.by}${A.u.date?' – '+A.u.date:''}`:'';uA.add(A);
+ const ids=D=>[D.rid,...(D.ic||[]).map(x=>x.i)].filter(Boolean),issueOf=D=>(D.ic||[]).find(x=>x.r==='issue'),dA=[],dR=[],cfam=x=>x.s==='cma'?'cma':'ia';
+ const artLine=A=>{const D=KB.find(d=>d.id===A.d)||{},k=A.u&&A.u.kind,by=A.u?`${A.u.by}${A.u.date?' – '+A.u.date:''}`:'';uA.add(A);dA.push({k:'a',d:A.d,r:A.r,h:A.h,f:fam(A.d)});
   if(A.u&&(k==='معدِّل'||k==='بديل لاحق')){ans.push(`- **${D.t} – ${A.r} (${A.h})، بعد تعديلها بـ ${by}:** ${A.u.new}`);prev.push({D,A,amend:1})}
   else{ans.push(...splitPts(`**${D.t} – ${A.r} (${A.h}):**`,A.x));if(A.u)ans.push(k==='مشروع'?`- **ويوجد مشروع تعديل غير نافذ (${by}):** ${A.u.new}`:k==='مكمّل'?`- **ويُكمّلها (${by}):** ${A.u.new}`:`- **ملاحظة (${by}):** ${A.u.new}`)}
   nas.push({D,A,txt:A.t||cut(artExcerpt(ids(D),A.r)||docExcerpt(ids(D),text+' '+A.h),900),ex:!A.t});
   if(A.pv)prev.push({D,A});
   return []};
- const docLine=D=>{uD.add(D);ans.push(`- **${D.t}${D.d?' ('+D.d+')':''}:** ${(D.p||[]).filter(x=>!/^صدرت ب/.test(x)).slice(0,2).join(' ')||cut(D.s,300)}`);return []};
+ const docLine=D=>{uD.add(D);dA.push({k:'d',d:D.id,t:D.t,f:fam(D.id)});ans.push(`- **${D.t}${D.d?' ('+D.d+')':''}:** ${(D.p||[]).filter(x=>!/^صدرت ب/.test(x)).slice(0,2).join(' ')||cut(D.s,300)}`);return []};
  const NDs=namedDocs(text);
  if(NDs.length){
   const qx=norm(text).replace(/هيئه\s*(ال)?(تامين|سوق\s*ال?ماليه|سوق\s*ال?مال)|(ال)?سوق\s*ال?ماليه|سوق\s*ال?مال|تداول|(ال)?حوكمه|(ال)?لائحه|شركات\s*(ال)?تامين/g,' ');
-  NDs.forEach(nd=>{uD.add(nd);const NA=artSearch(qx,NDs.length>2?3:4,nd.id);if(NA.length)NA.forEach(x=>artLine(x));else docLine(nd)});
+  NDs.forEach(nd=>{uD.add(nd);const NA=artSearch(qx,NDs.length>2?3:4,nd.id).filter(x=>cov(x.h+' '+x.x,qx)>=0.5);if(NA.length)NA.forEach(x=>artLine(x));else docLine(nd)});
   a.filter(x=>!NDs.some(nd=>nd.id===x.d)&&NDs.some(nd=>fam(nd.id)===fam(x.d))).slice(0,3).forEach(A0=>{const D=KB.find(d=>d.id===A0.d)||{};if(Math.max(cov(A0.h+' '+(D.t||''),qx),0.85*cov(A0.x,qx))>=0.5)artLine(A0)});
  }else{
- const dcov=D=>Math.max(cov(D.t,text),cov(D.t+' '+(D.kw||''),text)),D0=[...r].sort((x,y)=>dcov(y)-dcov(x))[0],A0=a[0],C0=c[0],it=[];
- const AD=D0?artSearch(text,3,D0.id).find(x=>x!==A0):null;
+ const own=A=>cov(A.h+' '+A.x+' '+(A.t||''),text)>=0.4,dcov=D=>Math.max(cov(D.t,text),0.8*cov(D.t+' '+(D.kw||''),text)),D0=[...r].sort((x,y)=>dcov(y)-dcov(x))[0],A0=a[0],C0=c[0],it=[];
+ const AD=D0?artSearch(text,3,D0.id).find(x=>x!==A0&&own(x)):null;
  if(D0&&!AD&&!(A0&&A0.d===D0.id))it.push({o:0,v:dcov(D0),d:1,f:()=>docLine(D0)});
- if(AD)it.push({o:0.5,v:dcov(D0),art:1,f:()=>{uD.add(D0);return artLine(AD)}});
- if(A0){const D=KB.find(d=>d.id===A0.d)||{};it.push({o:1,v:Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text)),art:1,f:()=>artLine(A0)})}
- a.slice(1,6).forEach((x,i)=>{if(x===AD)return;const D=KB.find(d=>d.id===x.d)||{},v=Math.max(cov(x.h+' '+(D.t||''),text),0.85*cov(x.x,text));if(v>=0.6)it.push({o:1.1+i*0.1,v:v-0.001,art:1,f:()=>artLine(x)})});
- if(C0&&!(D0&&(D0.ic||[]).some(x=>x.i===C0.i)&&cov(D0.t,text)>=0.5))it.push({o:2,v:cov(C0.t,text),f:()=>{uC.add(C0);ans.push(`- **التعميم ${C0.n?'رقم '+C0.n:'(رقم غير متوفر)'} بتاريخ ${C0.d} (${C0.t}):** ${cut(cx(C0),320)}`);nas.push({C:C0,txt:C0.i?cut(docExcerpt([C0.i],text),900):'',ex:1});return []}});
+ if(AD)it.push({o:0.5,v:Math.max(cov(AD.h+' '+D0.t,text),0.85*cov(AD.x,text)),art:1,f:()=>{uD.add(D0);return artLine(AD)}});
+ if(A0&&own(A0)){const D=KB.find(d=>d.id===A0.d)||{};it.push({o:1,v:Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text)),art:1,f:()=>artLine(A0)})}
+ a.slice(1,6).forEach((x,i)=>{if(x===AD||!own(x))return;const D=KB.find(d=>d.id===x.d)||{},v=Math.max(cov(x.h+' '+(D.t||''),text),0.85*cov(x.x,text));if(v>=0.6)it.push({o:1.1+i*0.1,v:v-0.001,art:1,f:()=>artLine(x)})});
+ if(C0&&!(D0&&(D0.ic||[]).some(x=>x.i===C0.i)&&cov(D0.t,text)>=0.5))it.push({o:2,v:cov(C0.t,text),f:()=>{uC.add(C0);dA.push({k:'c',n:C0.n,t:C0.t,f:cfam(C0)});ans.push(`- **التعميم ${C0.n?'رقم '+C0.n:'(رقم غير متوفر)'} بتاريخ ${C0.d} (${C0.t}):** ${cut(cx(C0),320)}`);nas.push({C:C0,txt:C0.i?cut(docExcerpt([C0.i],text),900):'',ex:1});return []}});
  it.filter(x=>x.v>=(x.art?0.5:0.6)).sort((x,y)=>y.v-x.v||x.o-y.o).forEach(x=>x.f());
  }
  if(/(اداره|وظيفه|مسؤول|مدير|مراقب[ه]?)\s*(ال)?(التزام|رقابه\s*(ال)?نظاميه)/.test(norm(text))&&/(التزامات|مهام|مسؤوليات|واجبات|دور|اختصاص|ارتباط|تبعيه|علاق|تقارير|تقرير|مجلس|لجنه\s*المراجعه|حيال|تجاه)/.test(norm(text))&&!/(تعيين|ممانعه|شهاده|اختبار|توطين|سعوده|تكليف|ترشيح)/.test(norm(text))&&(!NDs.length||NDs.some(nd=>fam(nd.id)==='ia')))[['gov','ف123-124'],['ir','م34']].forEach(([d,rr])=>{const X=ARTS.find(x=>x.d===d&&x.r===rr);if(X&&!uA.has(X))artLine(X)});
  if(uD.size){for(const D of uD)if(!nas.some(n=>n.D===D))nas.push({D,txt:cut(docExcerpt(ids(D),text),900),ex:1})}
- if(!ans.length&&p[0]&&cov(p[0].t,text)>=0.5){uP.add(p[0]);ans.push(`- **من النص الرسمي لـ ${p[0].t}${num(p[0].n)?' – '+p[0].n:''}:** ${cut(p[0].x,500)}`)}
+ if(!ans.length){
+  const cq=core(toks(text)),rx=w=>new RegExp(w.split('').map(ch=>ch==='ا'?'[اأإآ]':ch==='ه'?'[هة]':ch==='ي'?'[يى]':ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')),
+   snip=x=>{let k=-1;for(const w of cq){const m=x.search(rx(w));if(m>=0&&(k<0||m<k))k=m}if(k<0)k=0;let b=Math.max(0,k-110);if(b>0){const sp=x.indexOf(' ',b);if(sp>0&&sp<k)b=sp+1}return (b>0?'…':'')+x.slice(b)};
+  p.filter(x=>cov(x.t+' '+x.x,text)>=0.75&&cov(x.x,text)>=0.5&&bigram(x.x,text)).slice(0,2).forEach(x=>{uP.add(x);dA.push({k:'p',t:x.t});
+   ans.push(`- **${x.t}${num(x.n)?' – '+x.n:''}${x.d?' ('+x.d+')':''} – من النص الرسمي:** ${cut(snip(x.x),380)}`);nas.push({P:x,txt:cut(x.x,900),ex:1})});
+ }
  const L=['### الإجابة'];
  if(ans.length)L.push(...ans);else L.push('ما لقيت نصاً في المكتبة يجاوب على سؤالك مباشرة. جرّب كلمات ثانية، أو افتح أقسام المكتبة أو 📋 التعاميم.');
  const N=nas.filter(n=>n.txt);
  if(N.length){L.push('### النص النظامي');N.forEach(n=>{
   if(n.C)L.push(`**التعميم ${n.C.n||''} بتاريخ ${n.C.d} (${n.C.t}) – مقتطف من نصه الرسمي:**`);
+  else if(n.P)L.push(`**${n.P.t}${num(n.P.n)?' – رقم '+n.P.n:''}${n.P.d?' بتاريخ '+n.P.d:''} – مقتطف من النص الرسمي:**`);
   else{const I=issueOf(n.D);L.push(`**${n.D.t}${n.A?` – ${n.A.r} (${n.A.h})`:''}${I?` – صادرة بالتعميم ${I.n} بتاريخ ${I.d}`:''}${n.ex?' – مقتطف من النص الرسمي':''}:**`)}
   L.push(`> «${n.txt}»`)})}
  if(prev.length){L.push('### سبق تعميمه (النص السابق ← الحكم الحالي)');prev.forEach(x=>{
   if(x.amend){L.push(`**النص السابق – ${x.D.t}، ${x.A.r} (ملخص):**`);L.push(`> ${x.A.x}`);L.push(`**حل محله / عُدّل بموجب:** ${x.A.u.by}${x.A.u.date?' ('+x.A.u.date+')':''}`);L.push(`**النص الحالي:** ${x.A.u.new}`)}
   else{L.push(`**${x.A.pv.by} بتاريخ ${x.A.pv.date}:**`);L.push(x.A.pv.t?`> «${x.A.pv.t}»`:`> ${x.A.pv.x}`);L.push(`**← الحكم الحالي:** ${x.D.t} – ${x.A.r}، ونصه أعلاه في "النص النظامي".`)}})}
- const rel=(t,v)=>cov(t,text)>=v,Rr=r.filter(d=>!uD.has(d)&&!(uA.size&&[...uA].some(A=>A.d===d.id))&&rel(d.t+' '+(d.kw||''),0.6)),Aa=a.filter(x=>!uA.has(x)&&rel(x.h+' '+((KB.find(d=>d.id===x.d)||{}).t||''),0.6)),C=c.filter(x=>!uC.has(x)&&rel(x.t,0.6)),P=p.filter(x=>!uP.has(x)&&rel(x.t,0.6));
+ const okF=f=>!NDs.length||NDs.some(nd=>fam(nd.id)===f),rel=(t,v)=>cov(t,text)>=v,Rr=r.filter(d=>okF(fam(d.id))&&!uD.has(d)&&!(uA.size&&[...uA].some(A=>A.d===d.id))&&Math.max(cov(d.t,text),0.8*cov(d.t+' '+(d.kw||''),text))>=0.6),Aa=a.filter(x=>okF(fam(x.d))&&!uA.has(x)&&rel(x.h+' '+((KB.find(d=>d.id===x.d)||{}).t||''),0.6)),C=c.filter(x=>okF(cfam(x))&&!uC.has(x)&&rel(x.t,0.6)),P=ans.length?[]:p.filter(x=>!uP.has(x)&&rel(x.t+' '+x.x,0.75)&&bigram(x.x,text));
  if(Rr.length||Aa.length||C.length||P.length)L.push(ans.length?'### المراجع والتفاصيل':'### قد تكون ذات علاقة');
  if(Rr.length){L.push('**وثائق ذات علاقة**');Rr.forEach(d=>L.push(`- **${d.t}** (${[d.cat,d.d].filter(Boolean).join(' – ')}): ${cut(d.p[0]||d.s,240)}`))}
  if(Aa.length){L.push('**مواد ذات علاقة**');Aa.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
@@ -432,7 +452,8 @@ function buildLocal(text){
  if(P.length){L.push('**من النص الرسمي**');P.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
  L.push('ملاحظة: الإجابة منقولة من نصوص المكتبة الرسمية (هيئة التأمين، وهيئة السوق المالية فيما يخص لائحة حوكمة الشركات)، والنص بين «» هو النص الرسمي نفسه (المقتطفات مستخرجة آلياً من ملفات PDF). الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.');
  const src=[...[...uD,...Rr].map(d=>({t:d.t,u:d.u})),...[...uA].map(A=>KB.find(d=>d.id===A.d)).filter(Boolean).map(d=>({t:d.t,u:d.u})),...[...uC,...C].map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...[...uP,...P].map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
- return {content:L.join('\n'),src};
+ Rr.forEach(d=>dR.push({k:'d',d:d.id,t:d.t,f:fam(d.id)}));Aa.forEach(x=>dR.push({k:'a',d:x.d,r:x.r,h:x.h,f:fam(x.d)}));C.forEach(x=>dR.push({k:'c',n:x.n,t:x.t,f:cfam(x)}));P.forEach(x=>dR.push({k:'p',t:x.t}));
+ return {content:L.join('\n'),src,dbg:{a:dA,r:dR,nd:NDs.map(d=>d.id)}};
 }
 async function localAsk(text){
  busy=true;send.disabled=true;
