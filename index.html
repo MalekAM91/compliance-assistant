@@ -219,7 +219,7 @@ function kbSearch(q,n=5){
   for(const w of qt){if(T.some(x=>x.includes(w)||w.includes(x)&&x.length>2))s+=3;if(K.some(x=>x.includes(w)))s+=2;if(P.some(x=>x.includes(w)))s+=1}
   return {d,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.d);
 }
-const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش']);
+const STOP=new Set(['تامين','شركات','شركه','هيئه','تعميم','تعاميم','بشان','حول','علي','في','من','عن','الي','مع','ما','هل','وش','متي','كيف','كم','هي','هو','ماهي','بها','لها','فيها','اللي','ايش','اي','وين']);
 const core=qt=>{const c=qt.filter(w=>!STOP.has(w));return c.length?c:qt};
 function circSearch(q,n=400,f={}){
  const qt=toks(q),qn=norm(q).match(/\d{2,}/g)||[];
@@ -344,20 +344,41 @@ function panel(open,cat=''){
 }
 function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 function showQ(){const el=log.querySelector('.q');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function cov(t,q){const cq=core(toks(q)),T=toks(t);return cq.length?cq.filter(w=>T.some(x=>x.includes(w)||w.includes(x)&&x.length>3)).length/cq.length:0}
+function buildLocal(text){
+ const r=kbSearch(text,5),a=artSearch(text,6),c=circSearch(text,6),p=txtSearch(text,4);
+ const cut=(x,n)=>x&&x.length>n?x.slice(0,n)+'…':x||'',ans=[],uD=new Set(),uA=new Set(),uC=new Set(),uP=new Set();
+ const artLine=A=>{const D=KB.find(d=>d.id===A.d)||{},k=A.u&&A.u.kind,by=A.u?`${A.u.by}${A.u.date?' – '+A.u.date:''}`:'';uA.add(A);
+  if(A.u&&(k==='معدِّل'||k==='بديل لاحق'))return [`- **${D.t} – ${A.r} (${A.h})، بعد تعديلها بـ ${by}:** ${A.u.new}`,`- **النص السابق قبل التعديل:** ${A.x}`];
+  const L=[`- **${D.t} – ${A.r} (${A.h}):** ${A.x}`];
+  if(A.u)L.push(k==='مشروع'?`- **ويوجد مشروع تعديل غير نافذ (${by}):** ${A.u.new}`:k==='مكمّل'?`- **ويُكمّلها (${by}):** ${A.u.new}`:`- **ملاحظة (${by}):** ${A.u.new}`);
+  return L};
+ const docLine=D=>{uD.add(D);return `- **${D.t}${D.d?' ('+D.d+')':''}:** ${(D.p||[]).slice(0,2).join(' ')||cut(D.s,300)}`};
+ const D0=r[0],A0=a[0],C0=c[0],it=[];
+ if(D0)it.push({o:0,v:cov(D0.t,text),f:()=>[docLine(D0)]});
+ if(A0){const D=KB.find(d=>d.id===A0.d)||{};it.push({o:1,v:Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text)),art:1,f:()=>artLine(A0)})}
+ if(C0)it.push({o:2,v:cov(C0.t,text),f:()=>{uC.add(C0);return [`- **وبحسب التعميم ${C0.n?'رقم '+C0.n:'(رقم غير متوفر)'} بتاريخ ${C0.d} (${C0.t}):** ${cut(cx(C0),320)}`]}});
+ it.filter(x=>x.v>=(x.art?0.4:0.5)).sort((x,y)=>y.v-x.v||x.o-y.o).forEach(x=>ans.push(...x.f()));
+ if(!ans.length&&p[0]){uP.add(p[0]);ans.push(`- **من النص الرسمي لـ ${p[0].t}${num(p[0].n)?' – '+p[0].n:''}:** ${cut(p[0].x,500)}`)}
+ const L=['### الإجابة'];
+ if(ans.length)L.push(...ans);else L.push('ما لقيت نصاً في المكتبة يجاوب على سؤالك مباشرة. جرّب كلمات ثانية، أو افتح أقسام المكتبة أو 📋 التعاميم.');
+ const R=r.filter(d=>!uD.has(d)),Aa=a.filter(x=>!uA.has(x)),C=c.filter(x=>!uC.has(x)),P=p.filter(x=>!uP.has(x));
+ if(R.length||Aa.length||C.length||P.length)L.push('### المراجع والتفاصيل');
+ if(R.length){L.push('**وثائق ذات علاقة**');R.forEach(d=>L.push(`- **${d.t}** (${[d.cat,d.d].filter(Boolean).join(' – ')}): ${cut(d.p[0]||d.s,240)}`))}
+ if(Aa.length){L.push('**مواد ذات علاقة**');Aa.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
+ if(C.length){L.push('**تعاميم ذات علاقة**');C.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
+ if(P.length){L.push('**من النص الرسمي**');P.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
+ L.push('ملاحظة: هذي الإجابة منقولة من نصوص مكتبة الهيئة مع مصدر كل جزء. الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.');
+ const src=[...[...uD,...r].map(d=>({t:d.t,u:d.u})),...[...uC,...c].map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
+ return {content:L.join('\n'),src};
+}
 async function localAsk(text){
  busy=true;send.disabled=true;
  hist.push({role:'user',content:text,local:true});hist.push({role:'assistant',content:'',local:true});render();
  const idx=hist.length-1,box=document.getElementById('m'+idx);box.innerHTML='<span class="thinking">🔎 جاري البحث في مكتبة الهيئة…</span>';showQ();
  try{await loadTxt()}catch(e){}
- const r=kbSearch(text,5),a=artSearch(text,6),c=circSearch(text,6),p=txtSearch(text,4);
- const cut=(x,n)=>x&&x.length>n?x.slice(0,n)+'…':x||'',L=['### نتائج البحث في مكتبة الهيئة','هذي أقرب الأنظمة والمواد والتعاميم لسؤالك من مكتبة الهيئة. الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.'];
- if(r.length){L.push('### الأنظمة واللوائح');r.forEach(d=>L.push(`- **${d.t}** (${[d.cat,d.d].filter(Boolean).join(' – ')}): ${cut(d.p[0]||d.s,240)}`))}
- if(a.length){L.push('### المواد ذات العلاقة');a.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
- if(c.length){L.push('### التعاميم');c.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
- if(p.length){L.push('### من النص الرسمي');p.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
- if(L.length===2)L.push('ما لقيت نتائج مطابقة. جرّب كلمات ثانية، أو افتح أقسام المكتبة أو 📋 التعاميم.');
- const src=[...r.map(d=>({t:d.t,u:d.u})),...c.map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...p.map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
- hist[idx]={role:'assistant',content:L.join('\n'),src,local:true};
+ const o=buildLocal(text);
+ hist[idx]={role:'assistant',content:o.content,src:o.src,local:true};
  busy=false;send.disabled=false;save();
  box.innerHTML=md(hist[idx].content)+srcHtml(hist[idx])+`<div class="tools"><button type="button" data-copy="${idx}">نسخ الإجابة</button></div>`;
 }
