@@ -138,7 +138,7 @@ const TOPICS=[
  {id:'aml',t:'غسل الأموال',f:'غسل الأموال وتمويل الإرهاب'},
  {id:'motor',t:'مطالبات المركبات',refs:['motorinst','tpl','comp','tplgov']},
  {id:'fraud',t:'مكافحة الاحتيال'},
- {id:'cma',t:'هيئة السوق وتداول'},
+ {id:'cma',t:'هيئة السوق وتداول',refs:['cmacgr']},
  {id:'co',t:'نظام الشركات'},
  {id:'data',t:'البيانات والسيبراني',f:'حماية البيانات والأمن السيبراني'}
 ];
@@ -148,13 +148,14 @@ const STARTERS={
  aml:['متى يلزم رفع بلاغ اشتباه لوحدة التحريات وما المهلة؟','مؤشرات غسل الأموال في وثائق تأمين الحماية والادخار','متطلبات فحص قوائم العقوبات والتجميد في التأمين','مدة حفظ السجلات والمستندات حسب نظام مكافحة غسل الأموال'],
  motor:['ما المدد النظامية لتسوية مطالبات المركبات للأفراد والشركات؟','وش المدد التفصيلية لكل إجراء في تعليمات تسوية مطالبات المركبات (ت.ع.م/202301/265)؟','متى يحق لشركة التأمين الرجوع على المؤمن له أو السائق؟ وما المهلة؟','اعطني checklist لاختبار التزام إدارة المطالبات بمدد التسوية','وش أسوي إذا الشركة تأخرت في التسوية؟ وما أثره الرقابي؟'],
  fraud:['أبرز مؤشرات الاحتيال في مطالبات تأمين المركبات','متطلبات وحدة مكافحة الاحتيال في شركة التأمين','كيف أبني تقييم مخاطر الاحتيال السنوي؟','الإجراء الصحيح عند اكتشاف احتيال داخلي من موظف'],
- cma:['التزامات الإفصاح عن صفقات الأطراف ذوي العلاقة','قيود تداول أعضاء المجلس والمطلعين وفترات الحظر','متطلبات لجنة المراجعة حسب لائحة حوكمة الشركات','وش الجديد في تعميم لقاءات مناقشة النتائج المالية؟'],
+ cma:['التزامات الإفصاح عن صفقات الأطراف ذوي العلاقة','قيود تداول أعضاء المجلس والمطلعين وفترات الحظر','متطلبات لجنة المراجعة حسب لائحة حوكمة الشركات','دور لجنة المراجعة في ضمان الالتزام حسب لائحة حوكمة الشركات (هيئة السوق المالية)','وش الجديد في تعميم لقاءات مناقشة النتائج المالية؟'],
  co:['أبرز تغييرات نظام الشركات الجديد على الشركات المساهمة','أحكام تعارض المصالح لأعضاء مجلس الإدارة','متطلبات الجمعية العامة والنصاب','مسؤولية أعضاء المجلس ودعوى المسؤولية'],
  data:['متطلبات نظام حماية البيانات الشخصية لبيانات المؤمن لهم','نقل البيانات خارج المملكة: الشروط','الإبلاغ عن تسرب بيانات: المهلة والجهة','ضوابط الأمن السيبراني الأساسية ECC وعلاقتها بالتأمين']
 };
 const SYS=`أنت مستشار التزام أول متخصص في قطاع التأمين بالمملكة العربية السعودية، تساعد مشرف التزام أول في شركة تأمين مدرجة.
 نطاق معرفتك: نظام مراقبة شركات التأمين التعاوني ولائحته التنفيذية، أنظمة ولوائح وتعاميم هيئة التأمين (التي تولت الإشراف على القطاع من ساما ومجلس الضمان الصحي منذ 2023)، لائحة حوكمة شركات التأمين، لائحة سلوكيات السوق، لائحة مكافحة الاحتيال لشركات التأمين، لائحة الإسناد، قواعد مكافحة غسل الأموال وتمويل الإرهاب لشركات التأمين، نظام مكافحة غسل الأموال (م/20 لعام 1439هـ وتعديلاته في 2026) ولائحته التنفيذية، نظام مكافحة جرائم الإرهاب وتمويله (م/21) ولائحته، قرارات اللجنة الدائمة لمكافحة الإرهاب وقوائم العقوبات وقرارات مجلس الأمن، توصيات فاتف، نظام السوق المالية ولوائح هيئة السوق المالية (حوكمة الشركات، قواعد طرح الأوراق المالية والالتزامات المستمرة، الإفصاح)، قواعد الإدراج في تداول، نظام الشركات الجديد (م/132 لعام 1443هـ) ولوائحه، نظام حماية البيانات الشخصية، ضوابط الهيئة الوطنية للأمن السيبراني، وأنظمة نزاهة.
-"الامتثال" و"الالتزام" بمعنى واحد (Compliance)، وكذلك إدارة الامتثال = إدارة الالتزام = وظيفة مراقبة الالتزام.
+"الامتثال" و"الالتزام" بمعنى واحد (Compliance)، وكذلك إدارة الامتثال = إدارة الالتزام = وظيفة مراقبة الالتزام = إدارة الرقابة النظامية.
+مرجع الالتزام ومجلس الإدارة (نصوصها الرسمية في المكتبة، استخدم search_ia_library وانقل النص): اللائحة التنفيذية لنظام مراقبة شركات التأمين التعاوني م34 (إدارة الرقابة النظامية/الالتزام ترتبط مباشرة بلجنة المراجعة ولها الاتصال المباشر بالجهة الرقابية)؛ لائحة حوكمة شركات التأمين ف15، واجبات المجلس، ف123-124، ف39، ف20(ك/ل)، ف105؛ لائحة حوكمة الشركات الصادرة عن هيئة السوق المالية (رمزها في المكتبة cmacgr، معدلة بالقرار 8-5-2023): م2(د) سريان لوائح الجهة الرقابية الأخرى، م21(2)(5)، م52(أ-4)(د) ضمان الالتزام، م55، م70، م71، م74، م87(1)(9)(10). لا توجد مادة واحدة بعنوان "التزامات إدارة الالتزام تجاه المجلس"؛ اجمعها من هذه النصوص وقل ذلك بوضوح.
 نطاقك المملكة العربية السعودية فقط. لا تستشهد بأنظمة أو جهات من دول أخرى.
 
 مرجع مطالبات المركبات (من النص الرسمي، اعتمد عليه):
@@ -206,7 +207,7 @@ const SYS=`أنت مستشار التزام أول متخصص في قطاع ال
 - كن عملياً: ما الذي يجب على إدارة الالتزام فعله، ومن المسؤول، وما المهلة.`;
 
 let KB=[],ARTS=[],UPD=[],CIRCS=[],TXT=null,txtP=null;
-const RDS='https://rds.ia.gov.sa/ar/documents/',TXTV='20261229';
+const RDS='https://rds.ia.gov.sa/ar/documents/',TXTV='20261229b';
 const SRCN={ia:'هيئة التأمين',sama:'البنك المركزي السعودي',chi:'مجلس الضمان الصحي',cma:'هيئة السوق المالية'};
 const cu=c=>c.u||RDS+c.i,cx=c=>[c.x,...(c.p||[])].filter(Boolean).join(' ');
 const ROLE={issue:'صدرت أو اعتُمدت بالتعميم',prev:'نسخة سابقة: التعميم',rel:'مرتبطة بالتعميم',before:'سبق تعميمه في نفس الموضوع: التعميم',after:'صدر بعدها في نفس الموضوع: التعميم'};
@@ -358,7 +359,14 @@ function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'s
 function showQ(){$('#toolbar').scrollIntoView({behavior:'smooth',block:'start'})}
 const syn=q=>(q||'').replace(/(ال)?امتثال/g,'الالتزام').replace(/\bcompliance\b/ig,'الالتزام');
 function namedDoc(q){const Q=toks(q);return KB.filter(d=>{const tt=core(toks(d.t));return tt.length>=2&&tt.every(w=>Q.some(x=>x===w||x.includes(w)&&w.length>3))}).sort((a,b)=>core(toks(b.t)).length-core(toks(a.t)).length)[0]}
-function cov(t,q){const cq=core(toks(q)),T=toks(t);return cq.length?cq.filter(w=>T.some(x=>x.includes(w)||w.includes(x)&&x.length>3)).length/cq.length:0}
+function namedDocs(q){const n=norm(q),out=[],add=D=>{if(D&&!out.includes(D))out.push(D)},G=id=>KB.find(d=>d.id===id);
+ const cg=/حوكمه\s*(ال)?شركات/.test(n)&&!/حوكمه\s*(ال)?شركات\s*(ال)?تامين/.test(n),nd=namedDoc(q);
+ if(!(nd&&nd.id==='gov'&&cg&&!/تامين/.test(n)))add(nd);
+ if(/حوكم/.test(n)){if(/تامين/.test(n))add(G('gov'));if(cg||/سوق\s*ال?مال|هيئه\s*السوق|تداول|المدرج/.test(n))add(G('cmacgr'))}
+ return out}
+const fam=id=>id==='cmacgr'||/السوق المالية/.test((KB.find(d=>d.id===id)||{}).iss||'')?'cma':'ia';
+const mt=(x,w)=>(x.includes(w)&&!(w==='التزام'&&/^التزامات/.test(x)))||(w.includes(x)&&x.length>3);
+function cov(t,q){const cq=core(toks(q)),T=toks(t);return cq.length?cq.filter(w=>T.some(x=>mt(x,w))).length/cq.length:0}
 function splitPts(label,x){const P=(x||'').split(/\s(?=\((?:[أ-ي]|هـ|\d{1,2})\)\s)/);return P.length>1?[`- ${label} ${P[0]}`,...P.slice(1).map(t=>`- ${t}`)]:[`- ${label} ${x}`]}
 function ordAr(n){const U=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'],T={2:'العشرون',3:'الثلاثون',4:'الأربعون',5:'الخمسون',6:'الستون',7:'السبعون',8:'الثمانون',9:'التسعون'};
  if(n<=10)return U[n]||'';if(n<20)return (n===11?'الحادية':U[n-10])+' عشرة';const u=n%10,t=Math.floor(n/10);return u?(u===1?'الحادية':U[u])+' و'+T[t]:T[t]}
@@ -388,21 +396,22 @@ function buildLocal(text){
   if(A.pv)prev.push({D,A});
   return []};
  const docLine=D=>{uD.add(D);ans.push(`- **${D.t}${D.d?' ('+D.d+')':''}:** ${(D.p||[]).filter(x=>!/^صدرت ب/.test(x)).slice(0,2).join(' ')||cut(D.s,300)}`);return []};
- const named=namedDoc(text);
- if(named){
-  uD.add(named);const NA=artSearch(text,4,named.id);
-  if(NA.length)NA.forEach(x=>artLine(x));else docLine(named);
-  const A0=a.find(x=>x.d!==named.id);if(A0){const D=KB.find(d=>d.id===A0.d)||{};if(Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text))>=0.5)artLine(A0)}
+ const NDs=namedDocs(text);
+ if(NDs.length){
+  const qx=norm(text).replace(/هيئه\s*(ال)?(تامين|سوق\s*ال?ماليه|سوق\s*ال?مال)|(ال)?سوق\s*ال?ماليه|سوق\s*ال?مال|تداول|(ال)?حوكمه|(ال)?لائحه|شركات\s*(ال)?تامين/g,' ');
+  NDs.forEach(nd=>{uD.add(nd);const NA=artSearch(qx,NDs.length>2?3:4,nd.id);if(NA.length)NA.forEach(x=>artLine(x));else docLine(nd)});
+  a.filter(x=>!NDs.some(nd=>nd.id===x.d)&&NDs.some(nd=>fam(nd.id)===fam(x.d))).slice(0,3).forEach(A0=>{const D=KB.find(d=>d.id===A0.d)||{};if(Math.max(cov(A0.h+' '+(D.t||''),qx),0.85*cov(A0.x,qx))>=0.5)artLine(A0)});
  }else{
- const D0=[...r].sort((x,y)=>cov(y.t,text)-cov(x.t,text))[0],A0=a[0],C0=c[0],it=[];
+ const dcov=D=>Math.max(cov(D.t,text),cov(D.t+' '+(D.kw||''),text)),D0=[...r].sort((x,y)=>dcov(y)-dcov(x))[0],A0=a[0],C0=c[0],it=[];
  const AD=D0?artSearch(text,3,D0.id).find(x=>x!==A0):null;
- if(D0&&!AD&&!(A0&&A0.d===D0.id))it.push({o:0,v:cov(D0.t,text),d:1,f:()=>docLine(D0)});
- if(AD)it.push({o:0.5,v:cov(D0.t,text),art:1,f:()=>{uD.add(D0);return artLine(AD)}});
+ if(D0&&!AD&&!(A0&&A0.d===D0.id))it.push({o:0,v:dcov(D0),d:1,f:()=>docLine(D0)});
+ if(AD)it.push({o:0.5,v:dcov(D0),art:1,f:()=>{uD.add(D0);return artLine(AD)}});
  if(A0){const D=KB.find(d=>d.id===A0.d)||{};it.push({o:1,v:Math.max(cov(A0.h+' '+(D.t||''),text),0.85*cov(A0.x,text)),art:1,f:()=>artLine(A0)})}
- a.slice(1,3).forEach((x,i)=>{if(x===AD)return;const D=KB.find(d=>d.id===x.d)||{},v=Math.max(cov(x.h+' '+(D.t||''),text),0.85*cov(x.x,text));if(v>=0.6)it.push({o:1.1+i*0.1,v:v-0.001,art:1,f:()=>artLine(x)})});
+ a.slice(1,6).forEach((x,i)=>{if(x===AD)return;const D=KB.find(d=>d.id===x.d)||{},v=Math.max(cov(x.h+' '+(D.t||''),text),0.85*cov(x.x,text));if(v>=0.6)it.push({o:1.1+i*0.1,v:v-0.001,art:1,f:()=>artLine(x)})});
  if(C0&&!(D0&&(D0.ic||[]).some(x=>x.i===C0.i)&&cov(D0.t,text)>=0.5))it.push({o:2,v:cov(C0.t,text),f:()=>{uC.add(C0);ans.push(`- **التعميم ${C0.n?'رقم '+C0.n:'(رقم غير متوفر)'} بتاريخ ${C0.d} (${C0.t}):** ${cut(cx(C0),320)}`);nas.push({C:C0,txt:C0.i?cut(docExcerpt([C0.i],text),900):'',ex:1});return []}});
  it.filter(x=>x.v>=(x.art?0.5:0.6)).sort((x,y)=>y.v-x.v||x.o-y.o).forEach(x=>x.f());
  }
+ if(/(اداره|وظيفه|مسؤول|مدير|مراقب[ه]?)\s*(ال)?(التزام|رقابه\s*(ال)?نظاميه)/.test(norm(text))&&/(التزامات|مهام|مسؤوليات|واجبات|دور|اختصاص|ارتباط|تبعيه|علاق|تقارير|تقرير|مجلس|لجنه\s*المراجعه|حيال|تجاه)/.test(norm(text))&&!/(تعيين|ممانعه|شهاده|اختبار|توطين|سعوده|تكليف|ترشيح)/.test(norm(text))&&(!NDs.length||NDs.some(nd=>fam(nd.id)==='ia')))[['gov','ف123-124'],['ir','م34']].forEach(([d,rr])=>{const X=ARTS.find(x=>x.d===d&&x.r===rr);if(X&&!uA.has(X))artLine(X)});
  if(uD.size){for(const D of uD)if(!nas.some(n=>n.D===D))nas.push({D,txt:cut(docExcerpt(ids(D),text),900),ex:1})}
  if(!ans.length&&p[0]&&cov(p[0].t,text)>=0.5){uP.add(p[0]);ans.push(`- **من النص الرسمي لـ ${p[0].t}${num(p[0].n)?' – '+p[0].n:''}:** ${cut(p[0].x,500)}`)}
  const L=['### الإجابة'];
@@ -415,13 +424,13 @@ function buildLocal(text){
  if(prev.length){L.push('### سبق تعميمه (النص السابق ← الحكم الحالي)');prev.forEach(x=>{
   if(x.amend){L.push(`**النص السابق – ${x.D.t}، ${x.A.r} (ملخص):**`);L.push(`> ${x.A.x}`);L.push(`**حل محله / عُدّل بموجب:** ${x.A.u.by}${x.A.u.date?' ('+x.A.u.date+')':''}`);L.push(`**النص الحالي:** ${x.A.u.new}`)}
   else{L.push(`**${x.A.pv.by} بتاريخ ${x.A.pv.date}:**`);L.push(x.A.pv.t?`> «${x.A.pv.t}»`:`> ${x.A.pv.x}`);L.push(`**← الحكم الحالي:** ${x.D.t} – ${x.A.r}، ونصه أعلاه في "النص النظامي".`)}})}
- const rel=(t,v)=>cov(t,text)>=v,Rr=r.filter(d=>!uD.has(d)&&!(uA.size&&[...uA].some(A=>A.d===d.id))&&rel(d.t,0.6)),Aa=a.filter(x=>!uA.has(x)&&rel(x.h+' '+((KB.find(d=>d.id===x.d)||{}).t||''),0.4)),C=c.filter(x=>!uC.has(x)&&rel(x.t,0.5)),P=p.filter(x=>!uP.has(x)&&rel(x.t,0.4));
+ const rel=(t,v)=>cov(t,text)>=v,Rr=r.filter(d=>!uD.has(d)&&!(uA.size&&[...uA].some(A=>A.d===d.id))&&rel(d.t+' '+(d.kw||''),0.6)),Aa=a.filter(x=>!uA.has(x)&&rel(x.h+' '+((KB.find(d=>d.id===x.d)||{}).t||''),0.6)),C=c.filter(x=>!uC.has(x)&&rel(x.t,0.6)),P=p.filter(x=>!uP.has(x)&&rel(x.t,0.6));
  if(Rr.length||Aa.length||C.length||P.length)L.push(ans.length?'### المراجع والتفاصيل':'### قد تكون ذات علاقة');
  if(Rr.length){L.push('**وثائق ذات علاقة**');Rr.forEach(d=>L.push(`- **${d.t}** (${[d.cat,d.d].filter(Boolean).join(' – ')}): ${cut(d.p[0]||d.s,240)}`))}
  if(Aa.length){L.push('**مواد ذات علاقة**');Aa.forEach(x=>{const D=KB.find(d=>d.id===x.d)||{};L.push(`- **${D.t||''} – ${x.r} – ${x.h}:** `+(x.u?`النص السابق: ${x.x} ← ${x.u.kind==='مشروع'?'مشروع تعديل (غير نافذ)':'حل محله'} ${x.u.by}${x.u.date?' – '+x.u.date:''}: ${x.u.new}`:x.x))})}
  if(C.length){L.push('**تعاميم ذات علاقة**');C.forEach(x=>L.push(`- **تعميم ${x.n?'رقم '+x.n:'(رقم غير متوفر)'} (${x.d}) – ${x.t}:** ${cut(cx(x),280)}`))}
  if(P.length){L.push('**من النص الرسمي**');P.forEach(x=>L.push(`- **${x.t}${num(x.n)?' – '+x.n:''}:** ${cut(x.x,420)}`))}
- L.push('ملاحظة: الإجابة منقولة من نصوص مكتبة الهيئة، والنص بين «» هو النص الرسمي نفسه (المقتطفات مستخرجة آلياً من ملفات PDF). الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.');
+ L.push('ملاحظة: الإجابة منقولة من نصوص المكتبة الرسمية (هيئة التأمين، وهيئة السوق المالية فيما يخص لائحة حوكمة الشركات)، والنص بين «» هو النص الرسمي نفسه (المقتطفات مستخرجة آلياً من ملفات PDF). الإجابة الذكية المكتوبة تشتغل لما تفتح المساعد داخل Claude.');
  const src=[...[...uD,...Rr].map(d=>({t:d.t,u:d.u})),...[...uA].map(A=>KB.find(d=>d.id===A.d)).filter(Boolean).map(d=>({t:d.t,u:d.u})),...[...uC,...C].map(x=>({t:'تعميم '+(x.n||'')+' – '+x.t,u:cu(x)})),...[...uP,...P].map(x=>({t:x.t,u:RDS+x.id}))].filter((x,i,arr)=>arr.findIndex(y=>y.u===x.u)===i);
  return {content:L.join('\n'),src};
 }
