@@ -21,8 +21,12 @@
 --card:light-dark(#f4f6fb,#121c33);--line:light-dark(#dde3ee,#24324f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--green);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;padding-bottom:230px}
+header{order:1;background:var(--green);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 6px}
+.toolbar{order:2;background:var(--green);padding:10px max(5vw,16px) 22px}#lib{order:3}#circ{order:4}.suggbox{order:5;padding:0 max(5vw,16px)}
+#jump{display:none;margin-inline-end:14px}body.chat #jump{display:inline}
+body.chat header{padding-bottom:18px}body.chat main{order:2}body.chat .toolbar{order:3;padding-top:20px}body.chat #lib{order:4}body.chat #circ{order:5}body.chat .suggbox{order:6}
+.pair+.pair{border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
 :root{--mw:860px}
 .wrap{max-width:var(--mw);margin:0 auto}
 h1{font:700 clamp(26px,4vw,38px)/1.15 "Readex Pro",sans-serif;margin:0 0 6px;text-wrap:balance}
@@ -31,7 +35,7 @@ header p{margin:0 0 16px;color:var(--lime);font-size:15px}
 .chip{font:inherit;font-size:clamp(10.5px,2.9vw,14px);line-height:1.3;border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:12px;padding:6px 4px;min-height:40px;cursor:pointer;text-align:center}
 .chip[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime);font-weight:700}
 .chip:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-main{padding:20px max(5vw,16px) 220px}
+main{order:6;padding:20px max(5vw,16px) 20px}
 .empty h2{font:600 20px/1.3 "Readex Pro",sans-serif;margin:8px 0 12px}
 .starters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
 .starter{font:inherit;font-size:15px;text-align:start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;line-height:1.6}
@@ -48,7 +52,7 @@ main{padding:20px max(5vw,16px) 220px}
 .tools button{font:inherit;font-size:13px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 .thinking{color:var(--mute);font-size:15px}
 .err{border-color:var(--coral);color:var(--coral)}
-.composer{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px) calc(34px + env(safe-area-inset-bottom))}
+.composer{order:9;position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px) calc(34px + env(safe-area-inset-bottom))}
 .composer .wrap{display:flex;gap:10px;align-items:flex-end}
 textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 textarea{flex:1;font:inherit;font-size:16px;resize:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);color:var(--ink);max-height:160px;min-height:48px}
@@ -88,15 +92,15 @@ button,select,.starter{touch-action:manipulation;-webkit-tap-highlight-color:tra
 @media (max-width:420px){.libbtn .ic{display:none}.libs{gap:5px}.grid{gap:5px}}
 @media (min-width:1400px){:root{--mw:1040px}body{font-size:17px}}
 @media (min-width:1900px){:root{--mw:1180px}}
-@media (max-height:520px) and (orientation:landscape){header{padding-top:14px;padding-bottom:14px}.composer{position:static;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}main{padding-bottom:16px}}
+@media (max-height:520px) and (orientation:landscape){header{padding-top:14px;padding-bottom:14px}.composer{position:static;padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}main{padding-bottom:16px}body{padding-bottom:0}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>مساعد الالتزام – قطاع التأمين</h1>
 <p>اسأل عن أي نظام أو لائحة أو تعميم، والجواب يجيك مع المرجع النظامي وخطوات التطبيق.</p>
-<div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false"><span class="ic">⚖️ </span>الأنظمة<span class="n"></span></button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false"><span class="ic">📘 </span>اللوائح<span class="n"></span></button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false"><span class="ic">📏 </span>القواعد<span class="n"></span></button><button class="libbtn" data-lib="تعليمات" type="button" aria-expanded="false"><span class="ic">📝 </span>التعليمات<span class="n"></span></button><button class="libbtn" data-lib="سياسات" type="button" aria-expanded="false"><span class="ic">🧭 </span>السياسات<span class="n"></span></button><button class="libbtn" data-lib="وثائق موحدة" type="button" aria-expanded="false"><span class="ic">📄 </span>الوثائق الموحدة<span class="n"></span></button><button class="libbtn" data-lib="أطر وأدلة" type="button" aria-expanded="false"><span class="ic">🗂️ </span>الأطر والأدلة<span class="n"></span></button><button class="libbtn" data-lib="مشاريع" type="button" aria-expanded="false"><span class="ic">🚧 </span>المشاريع<span class="n"></span></button><button class="libbtn" data-lib="info" type="button" aria-expanded="false"><span class="ic">ℹ️ </span>معلومات عامة<span class="n"></span></button><button class="libbtn" id="circbtn" type="button" aria-expanded="false"><span class="ic">📋 </span>التعاميم<span class="n"></span></button></div></div>
 </div></header>
+<section class="toolbar" id="toolbar"><div class="wrap"><div class="grid"><div class="chips" id="chips"></div><div class="libs"><button class="libbtn" data-lib="أنظمة" type="button" aria-expanded="false"><span class="ic">⚖️ </span>الأنظمة<span class="n"></span></button><button class="libbtn" data-lib="لوائح" type="button" aria-expanded="false"><span class="ic">📘 </span>اللوائح<span class="n"></span></button><button class="libbtn" data-lib="قواعد" type="button" aria-expanded="false"><span class="ic">📏 </span>القواعد<span class="n"></span></button><button class="libbtn" data-lib="تعليمات" type="button" aria-expanded="false"><span class="ic">📝 </span>التعليمات<span class="n"></span></button><button class="libbtn" data-lib="سياسات" type="button" aria-expanded="false"><span class="ic">🧭 </span>السياسات<span class="n"></span></button><button class="libbtn" data-lib="وثائق موحدة" type="button" aria-expanded="false"><span class="ic">📄 </span>الوثائق الموحدة<span class="n"></span></button><button class="libbtn" data-lib="أطر وأدلة" type="button" aria-expanded="false"><span class="ic">🗂️ </span>الأطر والأدلة<span class="n"></span></button><button class="libbtn" data-lib="مشاريع" type="button" aria-expanded="false"><span class="ic">🚧 </span>المشاريع<span class="n"></span></button><button class="libbtn" data-lib="info" type="button" aria-expanded="false"><span class="ic">ℹ️ </span>معلومات عامة<span class="n"></span></button><button class="libbtn" id="circbtn" type="button" aria-expanded="false"><span class="ic">📋 </span>التعاميم<span class="n"></span></button></div></div></div></section>
 <section class="lib" id="lib" hidden><div class="wrap">
 <input id="libq" type="search" placeholder="ابحث في الأنظمة واللوائح والقواعد… مثال: إعادة التأمين" aria-label="بحث في المكتبة">
 <div class="filters one"><select id="libcat" aria-label="القسم"><option value="">كل المكتبة</option><option value="أنظمة">الأنظمة</option><option value="لوائح">اللوائح</option><option value="قواعد">القواعد</option><option value="تعليمات">التعليمات</option><option value="سياسات">السياسات</option><option value="وثائق موحدة">الوثائق الموحدة</option><option value="أطر وأدلة">الأطر والأدلة</option><option value="مشاريع">المشاريع</option><option value="info">معلومات عامة</option></select></div>
@@ -108,13 +112,14 @@ button,select,.starter{touch-action:manipulation;-webkit-tap-highlight-color:tra
 <div id="circlist"></div>
 </div></section>
 
-<main><div class="wrap" id="log"></div><div class="wrap" id="sugg"></div>
+<div class="suggbox"><div class="wrap" id="sugg"></div></div>
+<main><div class="wrap" id="log"></div>
 <div class="wrap"><div class="off" id="off">المحادثة الذكية تعمل فقط عند فتح المساعد داخل Claude. هنا تقدر تستخدم 📚 مكتبة هيئة التأمين بالكامل: البحث في اللوائح والمواد والفقرات والتعديلات.</div>
 <p class="note">الإجابات مبنية على معرفة النموذج بالأنظمة. تحقق من النص الرسمي قبل أي قرار رقابي أو تقرير.</p></div>
 </main>
 
 <div class="composer">
-<div class="bar"><span id="topicLabel">المجال: الكل</span><button id="clear" type="button">محادثة جديدة</button></div>
+<div class="bar"><span id="topicLabel">المجال: الكل</span><span><button id="jump" type="button">☰ الخيارات والأقسام</button><button id="clear" type="button">محادثة جديدة</button></span></div>
 <form class="wrap" id="f">
 <textarea id="q" rows="1" placeholder="اكتب سؤالك… مثال: مدد تسوية المطالبات" aria-label="سؤالك"></textarea>
 <button class="send" id="send" type="submit">إرسال</button>
@@ -282,12 +287,15 @@ function showSugg(){
 function render(){
  $('#sugg').innerHTML='';
  if(!hist.length){
+  document.body.classList.remove('chat');
   log.innerHTML=`<div class="empty"><h2>ابدأ بسؤال، أو اختر واحد من هذي:</h2><div class="starters">${STARTERS[topic].map(s=>`<button class="starter" type="button">${esc(s)}</button>`).join('')}</div></div>`;
   return;
  }
- log.innerHTML=hist.map((m,i)=>m.role==='user'
+ document.body.classList.add('chat');
+ const P=[];hist.forEach((m,i)=>{if(m.role==='user'||!P.length)P.push([]);P[P.length-1].push([m,i])});
+ log.innerHTML=P.reverse().map(g=>'<div class="pair">'+g.map(([m,i])=>m.role==='user'
   ?`<div class="msg"><div class="q">${esc(m.content)}</div></div>`
-  :`<div class="msg"><div class="a${m.err?' err':''}" id="m${i}">${m.err?esc(m.content):md(m.content)+srcHtml(m)}${m.err?'':`<div class="tools"><button type="button" data-copy="${i}">نسخ الإجابة</button></div>`}</div></div>`).join('');
+  :`<div class="msg"><div class="a${m.err?' err':''}" id="m${i}">${m.err?esc(m.content):md(m.content)+srcHtml(m)}${m.err?'':`<div class="tools"><button type="button" data-copy="${i}">نسخ الإجابة</button></div>`}</div></div>`).join('')+'</div>').join('');
 }
 function srcHtml(m){return m.src&&m.src.length?`<h4>مصادر من مكتبة الهيئة</h4><ul>${m.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`:''}
 const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -335,7 +343,7 @@ function panel(open,cat=''){
  libSync();
 }
 function scrollEnd(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
-function showQ(){const qs=log.querySelectorAll('.q'),el=qs[qs.length-1];if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function showQ(){const el=log.querySelector('.q');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 async function localAsk(text){
  busy=true;send.disabled=true;
  hist.push({role:'user',content:text,local:true});hist.push({role:'assistant',content:'',local:true});render();
@@ -406,6 +414,7 @@ async function ask(text){
  .catch(e=>finish(last,e&&e.code==='rate_limited'?'وصلت للحد المسموح مؤقتاً، جرّب بعد دقائق.':e&&e.code==='not_granted'?'لم تُمنح صلاحية السؤال. وافق على الطلب ثم أعد المحاولة.':'صار خطأ، جرّب مرة ثانية.'));
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;topic=b.dataset.id;renderChips();save();panel(null);if(!hist.length){render();log.scrollIntoView({behavior:'smooth',block:'start'})}else showSugg()});
+$('#jump').addEventListener('click',()=>$('#toolbar').scrollIntoView({behavior:'smooth',block:'start'}));
 $('#sugg').addEventListener('click',e=>{const s=e.target.closest('.starter');if(s){$('#sugg').innerHTML='';ask(s.textContent)}});
 log.addEventListener('click',async e=>{
  const s=e.target.closest('.starter');if(s){ask(s.textContent);return}
