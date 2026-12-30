@@ -22,6 +22,9 @@ CASES = [
  {"q": "دور لجنة المراجعة في ضمان الالتزام حسب لائحة حوكمة الشركات (هيئة السوق المالية)", "must": ["art:cmacgr:م52"], "forbid": []},
  {"q": "شروط إسناد المهام (Outsourcing) لشركات التأمين", "must": ["doc:outs"], "forbid": []},
  {"q": "وش متطلبات تعيين مدير الالتزام وعدم الممانعة؟", "must": ["doc:rds241c25"], "forbid": ["art:ir:م34", "art:gov:ف123-124"]},
+ {"q": "متى يلزم إشعار السوق عند تملك 5% من أسهم شركة مدرجة حسب قواعد طرح الأوراق المالية والالتزامات المستمرة؟", "must": ["doc:cmaosco"], "forbid": []},
+ {"q": "متطلبات لائحة سلوكيات السوق في التعامل مع شكاوى العملاء", "must": [], "forbid": ["doc:cmaosco"]},
+ {"q": "مدد تسوية مطالبات المركبات؟", "must": [], "forbid": ["doc:cmaosco"]},
 ]
 
 def starters():
@@ -53,7 +56,7 @@ async def main():
                 fam_ok = set(x['f'] for x in d['a'] + d['r'] if x.get('f'))
                 prob = []
                 if d['nd']:
-                    nf = set('cma' if i == 'cmacgr' else 'ia' for i in d['nd'])
+                    nf = set(d.get('nf') or ['cma' if i in ('cmacgr', 'cmaosco') else 'ia' for i in d['nd']])
                     bad = [key(x) for x in d['a'] + d['r'] if x.get('f') and x['f'] not in nf]
                     if bad: prob.append('جهة غير المذكورة: ' + ', '.join(bad))
                 for f in c['forbid']:
